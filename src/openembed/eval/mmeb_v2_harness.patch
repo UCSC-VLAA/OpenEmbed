@@ -1,0 +1,254 @@
+diff --git a/src/evaluation/mmeb_v2/data/datasets/image_i2i_vg_dataset.py b/src/evaluation/mmeb_v2/data/datasets/image_i2i_vg_dataset.py
+index 884f1be..7126f83 100644
+--- a/src/evaluation/mmeb_v2/data/datasets/image_i2i_vg_dataset.py
++++ b/src/evaluation/mmeb_v2/data/datasets/image_i2i_vg_dataset.py
+@@ -44,6 +44,12 @@ def data_prepare(batch_dict, *args, **kwargs):
+                 # "instruction": tgt_instruction,
+             } for cand_img_path in cand_img_paths])
+         
++        # OPENEMBED_PROMPT=1: the raw tgt_inst. OpenEmbed's i2i_vg candidate text is built from it, and the raw
++        # form matters: RefCOCO-Matching's instruction ends in ": " and its caption starts with a space.
++        if os.environ.get("OPENEMBED_PROMPT") == "1":
++            for cand_item in cand_inputs[-1]:
++                cand_item["instruction"] = tgt_inst
++
+         # Cand_names used for deduplication (same image may have multiple target objects in RefCOCO-Matching)
+         cand_names = [path + ':' + cap.strip('"') for path, cap in zip(tgt_img_paths, tgt_captions)]
+         dataset_infos.append({
+diff --git a/src/evaluation/mmeb_v2/data/datasets/image_t2i_eval.py b/src/evaluation/mmeb_v2/data/datasets/image_t2i_eval.py
+index 73378c1..0b6a074 100644
+--- a/src/evaluation/mmeb_v2/data/datasets/image_t2i_eval.py
++++ b/src/evaluation/mmeb_v2/data/datasets/image_t2i_eval.py
+@@ -39,6 +39,13 @@ def data_prepare(batch_dict, *args, **kwargs):
+             # Add caption if available (for WebQA, EDIS, etc.)
+             if i < len(tgt_captions) and tgt_captions[i].strip():
+                 cand_item["text"] = tgt_captions[i].strip()
++
++            # OPENEMBED_PROMPT=1: the raw fields. OpenEmbed's t2i candidate text is built from tgt_inst ("Represent
++            # the given image"), which this parser drops, and it keeps the caption unstripped.
++            if os.environ.get("OPENEMBED_PROMPT") == "1":
++                cand_item["instruction"] = tgt_inst
++                if i < len(tgt_captions):
++                    cand_item["text"] = tgt_captions[i]
+             
+             current_cand_list.append(cand_item)
+ 
+diff --git a/src/evaluation/mmeb_v2/data/datasets/vidore_dataset.py b/src/evaluation/mmeb_v2/data/datasets/vidore_dataset.py
+index 43898e6..27d003f 100644
+--- a/src/evaluation/mmeb_v2/data/datasets/vidore_dataset.py
++++ b/src/evaluation/mmeb_v2/data/datasets/vidore_dataset.py
+@@ -112,7 +112,7 @@ def load_vidore_dataset(model_args, data_args, **kwargs):
+     corpus = corpus.map(
+         lambda x: corpus_prepare(x, **kwargs), 
+         batched=True,
+-        batch_size=2048, 
++        batch_size=64,  # was 2048: decoding that many full-size pages at once got the worker killed
+         num_proc=1,
+         drop_last_batch=False, 
+         load_from_cache_file=False,
+@@ -124,7 +124,7 @@ def load_vidore_dataset(model_args, data_args, **kwargs):
+     dataset = dataset.map(
+         lambda x: data_prepare(x, **kwargs), 
+         batched=True,
+-        batch_size=2048, 
++        batch_size=64,  # was 2048: decoding that many full-size pages at once got the worker killed
+         num_proc=1,
+         drop_last_batch=False, 
+         load_from_cache_file=False,
+diff --git a/src/evaluation/mmeb_v2/data/datasets/visrag_dataset.py b/src/evaluation/mmeb_v2/data/datasets/visrag_dataset.py
+index f4914ed..6fb250a 100644
+--- a/src/evaluation/mmeb_v2/data/datasets/visrag_dataset.py
++++ b/src/evaluation/mmeb_v2/data/datasets/visrag_dataset.py
+@@ -113,7 +113,7 @@ def load_visrag_dataset(model_args, data_args, **kwargs):
+     corpus = corpus.map(
+         lambda x: corpus_prepare(x, **kwargs), 
+         batched=True,
+-        batch_size=1024, 
++        batch_size=64,  # was 1024: decoding that many full-size pages at once got the worker killed
+         num_proc=1,
+         drop_last_batch=False, 
+         load_from_cache_file=False,
+@@ -125,7 +125,7 @@ def load_visrag_dataset(model_args, data_args, **kwargs):
+     dataset = dataset.map(
+         lambda x: data_prepare(x, **kwargs), 
+         batched=True,
+-        batch_size=1024, 
++        batch_size=64,  # was 1024: decoding that many full-size pages at once got the worker killed
+         num_proc=1,
+         drop_last_batch=False, 
+         load_from_cache_file=False,
+diff --git a/src/evaluation/mmeb_v2/eval_embedding.py b/src/evaluation/mmeb_v2/eval_embedding.py
+index fe25a15..03ea68b 100644
+--- a/src/evaluation/mmeb_v2/eval_embedding.py
++++ b/src/evaluation/mmeb_v2/eval_embedding.py
+@@ -23,6 +23,20 @@ from .models import MMEBEmbeddingModel
+ from .data.datasets.base_eval_dataset import AutoEvalPairDataset, generate_cand_dataset
+ from .data.collator import MultimodalEvalDataCollator
+ 
++# --- OpenEmbed input format (OPENEMBED_PROMPT=1) -------------------------------------------------------------
++# Builds every query and candidate the way OpenEmbed was trained: the instruction in the user turn after the
++# image, no generation prompt, OpenEmbed's image budget (openembed/eval/harness_patch.py in the OpenEmbed
++# repository; OPENEMBED_SRC is its src/ folder). Without the variable every hook is a pass-through.
++_OPENEMBED_SRC = os.environ.get("OPENEMBED_SRC")
++if os.environ.get("OPENEMBED_PROMPT") == "1" and _OPENEMBED_SRC and _OPENEMBED_SRC not in sys.path:
++    sys.path.insert(0, _OPENEMBED_SRC)
++try:
++    from openembed.eval import harness_patch as openembed_prompt
++except Exception:                    # the stock harness stays importable without the OpenEmbed code
++    openembed_prompt = None
++    if os.environ.get("OPENEMBED_PROMPT") == "1":
++        raise
++
+ def pad_dataset_to_divisible(dataset, world_size):
+     num_samples = len(dataset)
+     if num_samples % world_size == 0:
+@@ -134,7 +148,7 @@ def main():
+             model_name_or_path=model_args.model_name_or_path,
+             normalize=model_args.normalize,
+             instruction=model_args.instruction,
+-            attn_implementation='flash_attention_2',
++            attn_implementation='sdpa',
+             torch_dtype=torch.bfloat16,
+         )
+ 
+@@ -150,12 +164,15 @@ def main():
+             model_name_or_path=model_args.model_name_or_path,
+             normalize=model_args.normalize,
+             instruction=model_args.instruction,
+-            attn_implementation='flash_attention_2',
++            attn_implementation='sdpa',
+             torch_dtype=torch.bfloat16,
+         )
+     
+     model.eval()
+     model = model.to(eval_args.device, dtype=torch.bfloat16)
++    if openembed_prompt is not None and openembed_prompt.install(model):
++        print_master("[OpenEmbed] input format active (training turn order, no generation prompt, image budget "
++                     f"{openembed_prompt.HP.MIN_PIXELS}/{openembed_prompt.HP.MAX_PIXELS})")
+     with open(data_args.dataset_config, 'r') as yaml_file:
+         dataset_configs = yaml.safe_load(yaml_file)
+ 
+@@ -165,6 +182,8 @@ def main():
+         if dist.is_initialized():
+             dist.barrier()
+         print_master(f"--- Evaluating {dataset_name} ---")
++        if openembed_prompt is not None:
++            openembed_prompt.set_task(task_config.get("dataset_name", dataset_name), task_config.get("dataset_parser"))
+ 
+         query_embed_path = os.path.join(data_args.encode_output_path, f"{dataset_name}_qry")
+         cand_embed_path = os.path.join(data_args.encode_output_path, f"{dataset_name}_tgt")
+@@ -204,6 +223,8 @@ def main():
+         # 1. Compute query embeddings
+         if do_query:
+             print_master("Encoding queries...")
++            if openembed_prompt is not None:
++                openembed_prompt.set_side("qry")
+             eval_qry_collator = MultimodalEvalDataCollator(encode_side="qry")
+             eval_qry_loader = DataLoader(
+                 eval_qry_dataset, 
+@@ -240,6 +261,8 @@ def main():
+         # 2. Compute candidate embeddings
+         if do_cand:
+             print_master("Encoding candidates...")
++            if openembed_prompt is not None:
++                openembed_prompt.set_side("cand")
+             eval_cand_collator = MultimodalEvalDataCollator(encode_side="cand")
+             eval_cand_loader = DataLoader(
+                 eval_cand_dataset, 
+diff --git a/src/evaluation/mmeb_v2/utils/dataset_utils.py b/src/evaluation/mmeb_v2/utils/dataset_utils.py
+index 97c31be..67cc6bc 100644
+--- a/src/evaluation/mmeb_v2/utils/dataset_utils.py
++++ b/src/evaluation/mmeb_v2/utils/dataset_utils.py
+@@ -43,8 +43,30 @@ def load_qrels_mapping(qrels):
+     return qrels_mapping
+ 
+ 
++# MMEB_VISDOC_LOCAL=<dir>: read a document dataset from <dir>/<repo name>/<subset>/*.parquet when that folder
++# exists (the layout of MMEB-V2's visdoc-tasks.data.tar.gz) instead of the Hub. Unset: unchanged.
++_VISDOC_LOCAL_ALIASES = {"ViDoSeek-page-fixed": "ViDoSeek-page", "MMLongBench-page-fixed": "MMLongBench"}
++
++
++def _load_local_visdoc(repo, subset):
++    import glob
++    root = os.environ.get("MMEB_VISDOC_LOCAL")
++    if not root:
++        return None
++    base = repo.split("/")[-1]
++    folder = os.path.join(root, _VISDOC_LOCAL_ALIASES.get(base, base))
++    files = sorted(glob.glob(os.path.join(folder, subset or "", "*.parquet")))
++    if not files:
++        return None
++    print_rank(f"[visdoc-local] {repo} {subset} <- {len(files)} parquet file(s) under {folder}")
++    return load_dataset("parquet", data_files=files, split="train")
++
++
+ def load_hf_dataset(hf_path):
+     repo, subset, split = hf_path
++    local = _load_local_visdoc(repo, subset)
++    if local is not None:
++        return local
+     if subset and split:
+         return load_dataset(repo, subset, split=split)
+     elif subset:
+diff --git a/src/models/qwen3_vl_embedding.py b/src/models/qwen3_vl_embedding.py
+index a2d4a73..93d52dc 100644
+--- a/src/models/qwen3_vl_embedding.py
++++ b/src/models/qwen3_vl_embedding.py
+@@ -15,13 +15,17 @@ from transformers.modeling_outputs import ModelOutput
+ from transformers.processing_utils import Unpack
+ from transformers.utils import TransformersKwargs
+ from transformers.cache_utils import Cache
+-from transformers.utils.generic import check_model_inputs
++try:                                            # gone from transformers 5.x; only a commented-out decorator
++    from transformers.utils.generic import check_model_inputs   # below refers to it
++except ImportError:
++    check_model_inputs = None
+ from qwen_vl_utils.vision_process import process_vision_info
+ 
+ logger = logging.getLogger(__name__)
+ 
+ # Constants for configuration
+-MAX_LENGTH = 8192
++# Document pages reach 8,192 image tokens, so OpenEmbed's VisDoc runs raise this to 9,216.
++MAX_LENGTH = int(os.environ.get("QWEN3VL_EMB_MAX_LENGTH", "8192"))
+ IMAGE_BASE_FACTOR = 16
+ IMAGE_FACTOR = IMAGE_BASE_FACTOR * 2
+ MIN_PIXELS = 4 * IMAGE_FACTOR * IMAGE_FACTOR
+@@ -181,12 +185,20 @@ class Qwen3VLEmbedder():
+ 
+         self.default_instruction = default_instruction
+ 
+-        self.model = Qwen3VLForEmbedding.from_pretrained(
+-            model_name_or_path, trust_remote_code=True, **kwargs
+-        ).to(device)
+-        self.processor = Qwen3VLProcessor.from_pretrained(
+-            model_name_or_path, padding_side='right'
+-        )
++        # A Qwen3.5 checkpoint (model_type 'qwen3_5', such as OpenEmbed) is not a Qwen3-VL: Qwen3VLForEmbedding would
++        # build its layers with the wrong shapes. AutoModel returns Qwen3_5Model, whose last_hidden_state is what
++        # forward() below returns, and the last non-padding position is where the <embedding> token sits.
++        from transformers import AutoConfig, AutoModel, AutoProcessor
++        if getattr(AutoConfig.from_pretrained(model_name_or_path), 'model_type', None) == 'qwen3_5':
++            self.model = AutoModel.from_pretrained(model_name_or_path, **kwargs).to(device)
++            self.processor = AutoProcessor.from_pretrained(model_name_or_path, padding_side='right')
++        else:
++            self.model = Qwen3VLForEmbedding.from_pretrained(
++                model_name_or_path, trust_remote_code=True, **kwargs
++            ).to(device)
++            self.processor = Qwen3VLProcessor.from_pretrained(
++                model_name_or_path, padding_side='right'
++            )
+         self.model.eval()
+ 
+     @torch.no_grad()
+@@ -338,6 +350,10 @@ class Qwen3VLEmbedder():
+             )
+         except Exception as e:
+             logger.error(f"Error in processing vision info: {e}")
++            # OPENEMBED_PROMPT=1: never degrade silently. The fallback below replaces the whole batch with one
++            # 'NULL' text, which gives scores that look like a weak model rather than a broken input.
++            if os.environ.get("OPENEMBED_PROMPT") == "1":
++                raise RuntimeError(f"vision info failed and OPENEMBED_PROMPT=1 forbids the NULL fallback: {e}") from e
+             images = None
+             video_inputs = None
+             video_kwargs = {'do_sample_frames': False}

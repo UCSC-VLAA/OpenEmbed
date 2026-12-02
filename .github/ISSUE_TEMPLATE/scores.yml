@@ -1,0 +1,56 @@
+name: Scores do not match
+description: Your scores differ from the paper, the model cards, or results/
+title: "[Scores] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Our per-task scores are in `results/mmeb_v2/`. A re-run on other GPUs or with other batch sizes can move a mean by a few hundredths of a point; larger gaps usually come from the input format (see the model card) or the image size bounds.
+  - type: dropdown
+    id: model
+    attributes:
+      label: Model
+      options:
+        - OpenEmbed-0.8B
+        - OpenEmbed-2B
+        - OpenEmbed-4B
+        - OpenEmbed-9B
+        - A checkpoint I trained
+    validations:
+      required: true
+  - type: dropdown
+    id: path
+    attributes:
+      label: How you ran it
+      options:
+        - scripts/eval_mmeb_v2.sh
+        - MTEB (mteb.get_model)
+        - Transformers, with my own evaluation code
+        - Sentence Transformers, with my own evaluation code
+        - vLLM, with my own evaluation code
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The exact command and the environment variables you set.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: scores
+    attributes:
+      label: Scores
+      description: The tasks, your scores, and the scores you expected (with where you took them from).
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: GPU, CUDA, and the output of `pip list | grep -iE "torch|transformers|sentence|vllm|qwen|mteb"`.
+      render: text
+    validations:
+      required: true

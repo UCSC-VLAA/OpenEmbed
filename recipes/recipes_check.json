@@ -1,0 +1,85 @@
+[
+ {
+  "recipe": "openembed-0.8b/stage1",
+  "hosts": 8,
+  "variables": 22,
+  "adjusted": [],
+  "flags_compared": 74,
+  "equal": true,
+  "differences": []
+ },
+ {
+  "recipe": "openembed-0.8b/stage2",
+  "hosts": 8,
+  "variables": 35,
+  "adjusted": [],
+  "flags_compared": 81,
+  "equal": true,
+  "differences": []
+ },
+ {
+  "recipe": "openembed-2b/stage1",
+  "hosts": 8,
+  "variables": 20,
+  "adjusted": [
+   "TRAIN_REGISTRY_DISABLE",
+   "TRAIN_SHARE_MULT"
+  ],
+  "flags_compared": 74,
+  "equal": true,
+  "differences": []
+ },
+ {
+  "recipe": "openembed-2b/stage2",
+  "hosts": 8,
+  "variables": 34,
+  "adjusted": [],
+  "flags_compared": 81,
+  "equal": true,
+  "differences": []
+ },
+ {
+  "recipe": "openembed-4b/stage1",
+  "hosts": 16,
+  "variables": 28,
+  "adjusted": [],
+  "flags_compared": 74,
+  "equal": true,
+  "differences": []
+ },
+ {
+  "recipe": "openembed-4b/stage2",
+  "hosts": 16,
+  "variables": 38,
+  "adjusted": [],
+  "flags_compared": 81,
+  "equal": true,
+  "differences": []
+ },
+ {
+  "recipe": "openembed-9b/stage1",
+  "hosts": 16,
+  "variables": 28,
+  "adjusted": [],
+  "flags_compared": 73,
+  "equal": true,
+  "differences": []
+ },
+ {
+  "recipe": "openembed-9b/stage2",
+  "hosts": 16,
+  "variables": 39,
+  "adjusted": [],
+  "flags_compared": 81,
+  "equal": true,
+  "differences": []
+ },
+ {
+  "check": "OPENEMBED_SKIP",
+  "recipe": "openembed-2b/stage2",
+  "skip": "enrich/,gen/,=doc/docbank_pages,=doc/docbank_spans",
+  "registry_disable": "enrich/,gen/,enrich/,gen/,=doc/docbank_pages,=doc/docbank_spans",
+  "teacher_datasets": 73,
+  "ok": true
+ }
+]

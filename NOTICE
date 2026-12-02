@@ -1,0 +1,21 @@
+OpenEmbed
+Copyright 2026 The OpenEmbed authors
+
+This software is released under the Apache License, Version 2.0 (see LICENSE).
+
+It contains or adapts work from the following projects, also under the Apache License, Version 2.0:
+
+- Qwen3.5 (Qwen team, Alibaba Cloud): the tokenizer and model configuration files in local_qwen35_config/,
+  and the model architecture that src/models/modeling_qwen3_5.py, src/models/gated_delta_rule.py and
+  src/models/gdn_pallas.py implement in JAX.
+- Qwen3-VL and Qwen3-VL-Embedding (Qwen team, Alibaba Cloud): the architecture that
+  src/models/modeling_qwen3_vl.py and src/models/qwen3vl_hf_exact.py implement, and the embedding
+  instruction format used in src/openembed/prompt_format.py.
+- Hugging Face Transformers (The Hugging Face team): the reference implementations that these JAX ports
+  follow, and the weight layouts that conversion/ reads and writes.
+
+The evaluation code (src/openembed/eval/) patches the MMEB-V2 evaluation code (TIGER-Lab, VLM2Vec) at run
+time; none of that code is included here.
+
+The training data, the base models and the teacher models are not part of this repository; each comes with
+its own terms (see the data repository's README).

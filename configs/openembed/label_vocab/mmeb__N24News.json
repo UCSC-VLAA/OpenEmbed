@@ -1,0 +1,33 @@
+{
+ "dataset_id": "mmeb/N24News",
+ "n_labels": 24,
+ "source": "MMEB-v2 test tgt_text label set of N24News (tests/fixtures/adapters/eval_label_sets.json, sha256 ce793660e487af52b2df2b68424c9f5e2bcfc15cc260db50078b1d69c2220fb0)",
+ "sha256": "ce793660e487af52b2df2b68424c9f5e2bcfc15cc260db50078b1d69c2220fb0",
+ "labels": [
+  "Art & Design",
+  "Automobiles",
+  "Books",
+  "Dance",
+  "Economy",
+  "Education",
+  "Fashion & Style",
+  "Food",
+  "Global Business",
+  "Health",
+  "Media",
+  "Movies",
+  "Music",
+  "Opinion",
+  "Real Estate",
+  "Science",
+  "Sports",
+  "Style",
+  "Technology",
+  "Television",
+  "Theater",
+  "Travel",
+  "Well",
+  "Your Money"
+ ],
+ "eval_task": "N24News"
+}

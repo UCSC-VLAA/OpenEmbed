@@ -1,0 +1,36 @@
+name: Bug in the code
+description: Training, conversion, evaluation, or the tests fail or do something wrong
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The exact command, the recipe or the environment variables you set, and the commit you are on (`git rev-parse HEAD`).
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The error and the lines before it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Hardware (TPU type and number of hosts, or GPU / CPU), Python, and the versions of jax, jaxlib, libtpu, torch, and transformers.
+      render: text
+    validations:
+      required: true

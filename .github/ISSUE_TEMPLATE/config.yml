@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask for the removal of a data item
+    url: https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/discussions
+    about: Open a discussion on the data repository.
+  - name: Questions about using a model
+    url: https://huggingface.co/UCSC-VLAA/OpenEmbed-2B/discussions
+    about: Each model's page on the Hugging Face Hub has its own discussions.

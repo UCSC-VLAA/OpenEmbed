@@ -1,0 +1,21 @@
+{
+ "dataset_id": "ext/sqa_synth_colony",
+ "n_labels": 13,
+ "source": "answer set of the colony template of render_sqa_maps.py (all 13, not chosen from the eval); builders/ood_twins.py build b20261024c, labels of its _COMPLETE.json",
+ "sha256": "0d1bd4f43b79d3796d4c6b7a6d7f637cf6dc723d706aac5e874b560d87006d96",
+ "labels": [
+  "Connecticut",
+  "Delaware",
+  "Georgia",
+  "Maryland",
+  "Massachusetts",
+  "New Hampshire",
+  "New Jersey",
+  "New York",
+  "North Carolina",
+  "Pennsylvania",
+  "Rhode Island",
+  "South Carolina",
+  "Virginia"
+ ]
+}

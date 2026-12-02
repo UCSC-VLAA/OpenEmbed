@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="OpenEmbed logo">
+  <defs><radialGradient id="oe-ball" cx="0.34" cy="0.28" r="0.9"><stop offset="0" stop-color="#6f8dff"/><stop offset="0.5" stop-color="#4b5fe3"/><stop offset="1" stop-color="#7a45e8"/></radialGradient></defs>
+  <circle cx="32" cy="32" r="27" fill="url(#oe-ball)"/>
+  <path d="M5 32 A27 10.11 0 0 0 59 32" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="1.6"/>
+  <path d="M10.72 16.59 A21.28 7.97 0 0 0 53.28 16.59" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="1.6"/>
+  <circle cx="46.68" cy="27.28" r="4.97" fill="#ff5a5f"/>
+  <circle cx="38.39" cy="23.28" r="2.94" fill="#ffc2c4"/>
+  <circle cx="53.72" cy="31.43" r="2.7" fill="#ffc2c4"/>
+  <circle cx="19.52" cy="45.14" r="2.62" fill="#ffffff"/>
+  <circle cx="37.42" cy="54.13" r="2.3" fill="#ffffff"/>
+  <circle cx="9.13" cy="31.74" r="2.12" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>OpenEmbed: Frontier Multimodal Embedding Models with Open Data, Code, and Weights</title>
+  <meta name="description" content="OpenEmbed is a family of 0.8B to 9B multimodal embedding models released with their post-training data, training code, cached teacher embeddings, and weights.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="OpenEmbed: Frontier Multimodal Embedding Models with Open Data, Code, and Weights">
+  <meta property="og:description" content="Multimodal embedding models at 0.8B, 2B, 4B, and 9B, released with their post-training data, training code, and weights.">
+  <meta property="og:url" content="https://ucsc-vlaa.github.io/OpenEmbed/">
+  <meta property="og:image" content="https://ucsc-vlaa.github.io/OpenEmbed/static/teaser.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><img src="static/logo.svg" alt="" width="26" height="26">OpenEmbed</a>
+    <div class="nav-links">
+      <a href="#open">Open</a>
+      <a href="#models">Models</a>
+      <a href="#results">Results</a>
+      <a href="#examples">Examples</a>
+      <a href="#method">Method</a>
+      <a href="#data">Data</a>
+      <a href="#demo">Demo</a>
+      <a href="#start">Quick start</a>
+      <a href="#citation">Cite</a>
+    </div>
+    <a class="nav-gh" href="https://github.com/UCSC-VLAA/OpenEmbed">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="space" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <p class="pill"><span class="dot"></span>Fully open post-training: data, code, and weights</p>
+    <h1><span class="grad">OpenEmbed</span></h1>
+    <p class="subtitle">A Family of Frontier Multimodal Embedding Models with Open Data, Code, and Weights</p>
+    <p class="authors" id="authors">
+      <span class="author"><a href="https://yanqing0327.github.io/Yanqing.github.io/">Yanqing Liu</a><sup>1</sup>,</span>
+      <span class="author"><a href="https://letian2003.github.io/letian.github.io/">Letian Zhang</a><sup>1</sup>,</span>
+      <span class="author"><a href="https://www.huaxiuyao.io/">Huaxiu Yao</a><sup>2</sup>,</span>
+      <span class="author"><a href="https://zheng80.github.io/">Zeyu Zheng</a><sup>3</sup>,</span>
+      <span class="author"><a href="https://yuyinzhou.github.io/">Yuyin Zhou</a><sup>1</sup>,</span>
+      <span class="author"><a href="https://cihangxie.github.io/">Cihang Xie</a><sup>1</sup></span>
+    </p>
+    <p class="affils">
+      <span><sup>1</sup>University of California, Santa Cruz</span>
+      <span><sup>2</sup>University of North Carolina at Chapel Hill</span>
+      <span><sup>3</sup>University of California, Berkeley</span>
+    </p>
+    <nav class="links" aria-label="Resources">
+      <a class="btn" id="paper-link" href="https://arxiv.org/abs/2612.02432"><span class="ico" aria-hidden="true">📄</span>Paper<small>arXiv</small></a>
+      <a class="btn" href="https://github.com/UCSC-VLAA/OpenEmbed"><span class="ico" aria-hidden="true">💻</span>Code</a>
+      <a class="btn" href="#models"><span class="ico" aria-hidden="true">🤗</span>Models</a>
+      <a class="btn" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data"><span class="ico" aria-hidden="true">🗂️</span>Data</a>
+      <a class="btn primary" href="https://colab.research.google.com/github/UCSC-VLAA/OpenEmbed/blob/main/examples/retrieval_demo.ipynb"><span class="ico" aria-hidden="true">▶</span>Demo<small>Colab</small></a>
+    </nav>
+  </div>
+</header>
+
+<section class="stats" aria-label="At a glance">
+  <div class="wrap stats-inner">
+    <div class="stat"><b data-count="4">4</b><span>model sizes, 0.8B to 9B</span></div>
+    <div class="stat"><b data-count="109">109</b><span>curated public datasets</span></div>
+    <div class="stat"><b data-count="51" data-suffix="M">51M</b><span>query–target pairs, each with its source</span></div>
+    <div class="stat"><b data-count="11.9" data-decimals="1" data-suffix="M">11.9M</b><span>cached teacher embeddings</span></div>
+    <div class="stat"><b data-count="97.6" data-decimals="1">97.6</b><span>MMEB-V2 grounding at 9B, state of the art</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <section class="tldr reveal">
+    <p><b>TL;DR</b> One model embeds text, images, document pages, and image–text combinations into one space. We
+      release everything the post-training needs, from the 51M curated pairs with their provenance to the exact
+      recipe of every model, and the models are competitive with leading industry embedders.</p>
+  </section>
+
+  <figure class="figure teaser reveal">
+    <img src="static/teaser.png" width="2081" height="758" alt="Three panels: what leading embedding models release; MMEB-V2 image score by model size; image and document retrieval against embedding APIs">
+    <figcaption>(a) What leading embedding models release. (b) MMEB-V2 image score by model size; * reproduced by us.
+      (c) DOCCI text-to-image R@1 and ViDoRe V3 nDCG@10 (8 public sets, English queries); r: reported results,
+      p: recomputed from public per-query results, others measured by us. Click a figure to enlarge it.</figcaption>
+  </figure>
+
+  <section id="open" class="reveal">
+    <h2>Fully open, end to end</h2>
+    <p class="lead">Leading multimodal embedding models come as APIs or as open weights. Their post-training data,
+      recipes, and code stay closed. OpenEmbed releases all of it.</p>
+    <div class="table-scroll">
+      <table class="matrix">
+        <thead><tr><th>Post-training materials</th><th>Data</th><th>Code</th><th>Weights</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><b>API only</b><span>Gemini, Nova, Voyage, Seed</span></th>
+            <td><span class="no" title="not found">✗</span></td><td><span class="no" title="not found">✗</span></td><td><span class="no" title="not found">✗</span></td></tr>
+          <tr><th scope="row"><b>Open weights</b><span>WeMM, Qwen, Ovis</span></th>
+            <td><span class="no" title="not found">✗</span></td><td><span class="no" title="not found">✗</span></td><td><span class="yes" title="released">✓</span></td></tr>
+          <tr><th scope="row"><b>Open weights</b><span>NVIDIA Nemotron 3.5</span></th>
+            <td><span class="no" title="not found">✗</span></td><td><span class="half" title="partly released">◐</span></td><td><span class="yes" title="released">✓</span></td></tr>
+          <tr class="ours"><th scope="row"><b>OpenEmbed</b><span>Fully open</span></th>
+            <td><span class="yes" title="released">✓</span></td><td><span class="yes" title="released">✓</span></td><td><span class="yes" title="released">✓</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">◐ partly released, ✗ not found.</p>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-ico" aria-hidden="true">🔓</div>
+        <h3>Fully open post-training</h3>
+        <p>51M curated query–target pairs from 109 public datasets, each record with its provenance; cached teacher
+          embeddings; the training code and the exact recipe of each released model; weights at four sizes.</p>
+      </article>
+      <article class="card">
+        <div class="card-ico" aria-hidden="true">🏆</div>
+        <h3>Strongest among fully open models</h3>
+        <p>As of December 2026, OpenEmbed-9B scores higher on both the image and the visual-document tracks than any
+          model on the <a href="https://huggingface.co/spaces/TIGER-Lab/MMEB-Leaderboard">MMEB-V2 leaderboard</a> that
+          releases its training data and training code, and the 0.8B, 2B, and 4B models do the same among models of
+          their size or smaller.</p>
+      </article>
+      <article class="card">
+        <div class="card-ico" aria-hidden="true">📈</div>
+        <h3>Frontier-competitive</h3>
+        <p>OpenEmbed-9B scores 81.1 on the 36 image tasks of MMEB-V2, including a state-of-the-art 97.6 on grounding,
+          and 82.4 on its 24 visual-document tasks. OpenEmbed-2B exceeds the strongest prior fully open 2B model
+          (VLM2Vec-V2) by 14 points on images and 11 on visual documents.</p>
+      </article>
+      <article class="card">
+        <div class="card-ico" aria-hidden="true">🌐</div>
+        <h3>Beyond MMEB</h3>
+        <p>OpenEmbed-9B surpasses the published results of the Google, Amazon, and Voyage embedding APIs on DOCCI and
+          ViDoRe V3.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="models" class="reveal">
+    <h2>Models</h2>
+    <div class="zoo">
+      <div class="model">
+        <span class="size">0.8B</span>
+        <span class="mname">OpenEmbed-0.8B</span>
+        <span class="base">Qwen3.5-0.8B-Base · 1,024 dims</span>
+        <span class="scores"><span><b>74.9</b>Image</span><span><b>78.5</b>VisDoc</span></span>
+        <span class="model-links"><a href="https://huggingface.co/UCSC-VLAA/OpenEmbed-0.8B">🤗 Weights</a><a href="https://github.com/UCSC-VLAA/OpenEmbed/tree/main/recipes/openembed-0.8b">⚙️ Recipe</a></span>
+      </div>
+      <div class="model featured">
+        <span class="size">2B</span>
+        <span class="mname">OpenEmbed-2B</span>
+        <span class="base">Qwen3.5-2B-Base · 2,048 dims</span>
+        <span class="scores"><span><b>79.1</b>Image</span><span><b>80.5</b>VisDoc</span></span>
+        <span class="model-links"><a href="https://huggingface.co/UCSC-VLAA/OpenEmbed-2B">🤗 Weights</a><a href="https://github.com/UCSC-VLAA/OpenEmbed/tree/main/recipes/openembed-2b">⚙️ Recipe</a></span>
+      </div>
+      <div class="model">
+        <span class="size">4B</span>
+        <span class="mname">OpenEmbed-4B</span>
+        <span class="base">Qwen3.5-4B-Base · 2,560 dims</span>
+        <span class="scores"><span><b>80.5</b>Image</span><span><b>81.6</b>VisDoc</span></span>
+        <span class="model-links"><a href="https://huggingface.co/UCSC-VLAA/OpenEmbed-4B">🤗 Weights</a><a href="https://github.com/UCSC-VLAA/OpenEmbed/tree/main/recipes/openembed-4b">⚙️ Recipe</a></span>
+      </div>
+      <div class="model">
+        <span class="size">9B</span>
+        <span class="mname">OpenEmbed-9B</span>
+        <span class="base">Qwen3.5-9B-Base · 4,096 dims</span>
+        <span class="scores"><span><b>81.1</b>Image</span><span><b>82.4</b>VisDoc</span></span>
+        <span class="model-links"><a href="https://huggingface.co/UCSC-VLAA/OpenEmbed-9B">🤗 Weights</a><a href="https://github.com/UCSC-VLAA/OpenEmbed/tree/main/recipes/openembed-9b">⚙️ Recipe</a></span>
+      </div>
+    </div>
+    <p class="note">MMEB-V2: Hit@1 over 36 image tasks (Image) and nDCG@5 over 24 visual-document retrieval tasks
+      (VisDoc), with the official Qwen3-VL-Embedding evaluation code. The models load with Transformers or Sentence
+      Transformers without remote code and serve with vLLM; weights under CC BY-NC 4.0.</p>
+  </section>
+
+  <section id="results" class="reveal">
+    <h2>Results</h2>
+    <div class="tabs" role="tablist" aria-label="Results">
+      <button role="tab" id="t-size" aria-controls="p-size" aria-selected="true">MMEB-V2 by model size</button>
+      <button role="tab" id="t-ours" aria-controls="p-ours" aria-selected="false" tabindex="-1">Per task family</button>
+      <button role="tab" id="t-beyond" aria-controls="p-beyond" aria-selected="false" tabindex="-1">Beyond MMEB</button>
+    </div>
+
+    <div role="tabpanel" id="p-size" aria-labelledby="t-size" class="panel">
+      <div class="legend" id="legend-size" aria-label="Show or hide a model family"></div>
+      <div class="chart" id="chart-size"></div>
+      <p class="note">Image score, the mean Hit@1 over the 36 image tasks of MMEB-V2. * reproduced by us; the other
+        baselines are reported results. Hover a point for its score; click a name to hide or show it. ByteDance's
+        Seed1.6-Embedding (size undisclosed) scores 78.0 on images and 82.4 on visual documents.</p>
+    </div>
+
+    <div role="tabpanel" id="p-ours" aria-labelledby="t-ours" class="panel" hidden>
+      <div class="table-scroll">
+        <table class="results">
+          <thead><tr><th>Model</th><th>CLS</th><th>VQA</th><th>RET</th><th>GRD</th><th class="key">Image</th><th class="key">VisDoc</th></tr></thead>
+          <tbody>
+            <tr><td>OpenEmbed-0.8B</td><td style="--v:67.9">67.9</td><td style="--v:74.2">74.2</td><td style="--v:74.2">74.2</td><td style="--v:96.5">96.5</td><td class="key">74.9</td><td class="key">78.5</td></tr>
+            <tr><td>OpenEmbed-2B</td><td style="--v:74.1">74.1</td><td style="--v:77.8">77.8</td><td style="--v:78.1">78.1</td><td style="--v:97.5">97.5</td><td class="key">79.1</td><td class="key">80.5</td></tr>
+            <tr><td>OpenEmbed-4B</td><td style="--v:74.5">74.5</td><td style="--v:80.5">80.5</td><td style="--v:79.8">79.8</td><td style="--v:97.3">97.3</td><td class="key">80.5</td><td class="key">81.6</td></tr>
+            <tr><td>OpenEmbed-9B</td><td style="--v:75.7">75.7</td><td style="--v:81.0">81.0</td><td style="--v:80.1">80.1</td><td style="--v:97.6">97.6</td><td class="key">81.1</td><td class="key">82.4</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">MMEB-V2 Hit@1 by task family: CLS classification (10 tasks), VQA visual question answering (10),
+        RET retrieval (12), GRD grounding (4); Image is the mean over all 36, VisDoc the mean nDCG@5 over 24
+        visual-document tasks. <code>scripts/eval_mmeb_v2.sh</code> in the code repository reproduces them in one
+        command.</p>
+    </div>
+
+    <div role="tabpanel" id="p-beyond" aria-labelledby="t-beyond" class="panel" hidden>
+      <div class="bar-grid" id="chart-beyond"></div>
+      <p class="note">DOCCI test text-to-image Recall@1 and ViDoRe V3 nDCG@10 (8 public sets, English queries).
+        r: reported results; p: recomputed from public per-query results; the others measured by us.</p>
+    </div>
+  </section>
+
+  <section id="examples" class="reveal">
+    <h2>Examples</h2>
+    <p class="lead">Searches with the released OpenEmbed-2B and the instructions on its model card: each query with its
+      top three candidates and their cosine similarity. The examples were chosen before scoring, and the scores come
+      from one run.</p>
+    <!-- examples:start -->
+    <div class="tabs" role="tablist" aria-label="Examples">
+      <button role="tab" id="t-ex-photo" aria-controls="p-ex-photo" aria-selected="true">Text → photo</button>
+      <button role="tab" id="t-ex-label" aria-controls="p-ex-label" aria-selected="false" tabindex="-1">Photo → label</button>
+      <button role="tab" id="t-ex-page" aria-controls="p-ex-page" aria-selected="false" tabindex="-1">Question → page</button>
+    </div>
+    <div role="tabpanel" id="p-ex-photo" aria-labelledby="t-ex-photo" class="panel">
+      <div class="ex-list">
+        <div class="ex">
+          <p class="ex-q">“A close up, top-down view of a white circular plate with sliced white onions.”</p>
+          <ol class="ex-top"><li class="ok"><img class="ex-img" src="static/examples/test_04315.jpg" width="560" height="420" alt="A close up, top-down view of a white circular plate with sliced white onions." loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.62</span><span class="ex-ok" aria-label="the described photo">✓</span></li><li><img class="ex-img" src="static/examples/test_00945.jpg" width="560" height="420" alt="A DOCCI test photo" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.33</span></li><li><img class="ex-img" src="static/examples/test_04931.jpg" width="360" height="480" alt="A DOCCI test photo" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.26</span></li></ol>
+        </div>
+        <div class="ex">
+          <p class="ex-q">“An outdoor daytime angled down close-up right side view of a small dark gray rabbit facing towards the right side, and looking straight ahead.”</p>
+          <ol class="ex-top"><li class="ok"><img class="ex-img" src="static/examples/test_02855.jpg" width="560" height="420" alt="An outdoor daytime angled down close-up right side view of a small dark gray rabbit facing towards the right side, and looking straight ahead." loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.46</span><span class="ex-ok" aria-label="the described photo">✓</span></li><li><img class="ex-img" src="static/examples/test_02962.jpg" width="560" height="420" alt="A DOCCI test photo" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.34</span></li><li><img class="ex-img" src="static/examples/test_00945.jpg" width="560" height="420" alt="A DOCCI test photo" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.26</span></li></ol>
+        </div>
+        <div class="ex">
+          <p class="ex-q">“An indoors, upward angled view of a large brown ring chandelier with empty green glass bottles aligned on top.”</p>
+          <ol class="ex-top"><li class="ok"><img class="ex-img" src="static/examples/test_04990.jpg" width="560" height="420" alt="An indoors, upward angled view of a large brown ring chandelier with empty green glass bottles aligned on top." loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.59</span><span class="ex-ok" aria-label="the described photo">✓</span></li><li><img class="ex-img" src="static/examples/test_04931.jpg" width="360" height="480" alt="A DOCCI test photo" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.31</span></li><li><img class="ex-img" src="static/examples/test_04875.jpg" width="560" height="420" alt="A DOCCI test photo" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.28</span></li></ol>
+        </div>
+        <div class="ex">
+          <p class="ex-q">“A whale shark swimming near the surface of an aquarium.”</p>
+          <ol class="ex-top"><li class="ok"><img class="ex-img" src="static/examples/test_00673.jpg" width="560" height="420" alt="A whale shark swimming near the surface of an aquarium." loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.60</span><span class="ex-ok" aria-label="the described photo">✓</span></li><li><img class="ex-img" src="static/examples/test_02962.jpg" width="560" height="420" alt="A DOCCI test photo" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.32</span></li><li><img class="ex-img" src="static/examples/test_04990.jpg" width="560" height="420" alt="An indoors, upward angled view of a large brown ring chandelier with empty green glass bottles aligned on top." loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.28</span></li></ol>
+        </div>
+        <div class="ex">
+          <p class="ex-q">“A close up view on a cream colored wall with a rectangular black restroom sign with white text and silhouette icons on the inside.”</p>
+          <ol class="ex-top"><li class="ok"><img class="ex-img" src="static/examples/test_02764.jpg" width="420" height="560" alt="A close up view on a cream colored wall with a rectangular black restroom sign with white text and silhouette icons on the inside." loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.54</span><span class="ex-ok" aria-label="the described photo">✓</span></li><li><img class="ex-img" src="static/examples/test_01313.jpg" width="420" height="560" alt="A DOCCI test photo" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.39</span></li><li><img class="ex-img" src="static/examples/test_00604.jpg" width="420" height="560" alt="A close-up shot of a utility pole. The pole is half silver metal on the left and a dark wood with dark wood grain lines on its right side." loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.37</span></li></ol>
+        </div>
+        <div class="ex">
+          <p class="ex-q">“A close-up shot of a utility pole. The pole is half silver metal on the left and a dark wood with dark wood grain lines on its right side.”</p>
+          <ol class="ex-top"><li class="ok"><img class="ex-img" src="static/examples/test_00604.jpg" width="420" height="560" alt="A close-up shot of a utility pole. The pole is half silver metal on the left and a dark wood with dark wood grain lines on its right side." loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.46</span><span class="ex-ok" aria-label="the described photo">✓</span></li><li><img class="ex-img" src="static/examples/test_03224.jpg" width="560" height="420" alt="A DOCCI test photo" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.34</span></li><li><img class="ex-img" src="static/examples/test_02876.jpg" width="420" height="560" alt="A DOCCI test photo" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.32</span></li></ol>
+        </div>
+      </div>
+      <p class="note">Each query is the opening of a photo's description in <a href="https://huggingface.co/datasets/google/docci">DOCCI</a>; the candidates are 21 DOCCI test photos drawn at random. ✓ marks the described photo.</p>
+    </div>
+    <div role="tabpanel" id="p-ex-label" aria-labelledby="t-ex-label" class="panel" hidden>
+      <div class="cls-grid">
+        <figure class="cls"><img class="ex-img" src="static/examples/test_01937.jpg" width="560" height="420" alt="A front view of a medium-sized terrier-type dog standing forward at an angle to the right." loading="lazy" decoding="async"><ol class="cls-top"><li class="ok"><span class="cls-l">dog ✓</span><span class="cls-bar"><span style="width:53%"></span></span><span class="ex-s" title="cosine similarity">0.53</span></li><li><span class="cls-l">cake</span><span class="cls-bar"><span style="width:39%"></span></span><span class="ex-s" title="cosine similarity">0.39</span></li><li><span class="cls-l">bird</span><span class="cls-bar"><span style="width:37%"></span></span><span class="ex-s" title="cosine similarity">0.37</span></li></ol></figure>
+        <figure class="cls"><img class="ex-img" src="static/examples/test_02535.jpg" width="420" height="560" alt="A front view of a black and white cat that is sitting on a wood step with a white front." loading="lazy" decoding="async"><ol class="cls-top"><li class="ok"><span class="cls-l">cat ✓</span><span class="cls-bar"><span style="width:73%"></span></span><span class="ex-s" title="cosine similarity">0.73</span></li><li><span class="cls-l">dog</span><span class="cls-bar"><span style="width:53%"></span></span><span class="ex-s" title="cosine similarity">0.53</span></li><li><span class="cls-l">bird</span><span class="cls-bar"><span style="width:48%"></span></span><span class="ex-s" title="cosine similarity">0.48</span></li></ol></figure>
+        <figure class="cls"><img class="ex-img" src="static/examples/test_01026.jpg" width="560" height="420" alt="A medium slightly high angled view of a gull bird orientated with its head to the right and its wings arched upward flying toward a murky green colored body of water near a partially visible dock or pier." loading="lazy" decoding="async"><ol class="cls-top"><li class="ok"><span class="cls-l">bird ✓</span><span class="cls-bar"><span style="width:58%"></span></span><span class="ex-s" title="cosine similarity">0.58</span></li><li><span class="cls-l">boat</span><span class="cls-bar"><span style="width:49%"></span></span><span class="ex-s" title="cosine similarity">0.49</span></li><li><span class="cls-l">bridge</span><span class="cls-bar"><span style="width:46%"></span></span><span class="ex-s" title="cosine similarity">0.46</span></li></ol></figure>
+        <figure class="cls"><img class="ex-img" src="static/examples/test_03777.jpg" width="420" height="560" alt="An overhead close up view of a yellow Carolina Desert-Chicory flower growing out of a grass surface in the middle of the image." loading="lazy" decoding="async"><ol class="cls-top"><li class="ok"><span class="cls-l">flower ✓</span><span class="cls-bar"><span style="width:56%"></span></span><span class="ex-s" title="cosine similarity">0.56</span></li><li><span class="cls-l">bird</span><span class="cls-bar"><span style="width:45%"></span></span><span class="ex-s" title="cosine similarity">0.45</span></li><li><span class="cls-l">cake</span><span class="cls-bar"><span style="width:40%"></span></span><span class="ex-s" title="cosine similarity">0.40</span></li></ol></figure>
+        <figure class="cls"><img class="ex-img" src="static/examples/test_03005.jpg" width="560" height="420" alt="A side view of a faded red Datsun 2000 Roadster car parked on the side of a cement road." loading="lazy" decoding="async"><ol class="cls-top"><li class="ok"><span class="cls-l">car ✓</span><span class="cls-bar"><span style="width:66%"></span></span><span class="ex-s" title="cosine similarity">0.66</span></li><li><span class="cls-l">bridge</span><span class="cls-bar"><span style="width:48%"></span></span><span class="ex-s" title="cosine similarity">0.48</span></li><li><span class="cls-l">bicycle</span><span class="cls-bar"><span style="width:47%"></span></span><span class="ex-s" title="cosine similarity">0.47</span></li></ol></figure>
+        <figure class="cls"><img class="ex-img" src="static/examples/test_00912.jpg" width="560" height="420" alt="A view of a white bicycle that is parked next to the street on the sidewalk and orientated toward the right, and chained to the green pole street sign behind it." loading="lazy" decoding="async"><ol class="cls-top"><li class="ok"><span class="cls-l">bicycle ✓</span><span class="cls-bar"><span style="width:76%"></span></span><span class="ex-s" title="cosine similarity">0.76</span></li><li><span class="cls-l">bridge</span><span class="cls-bar"><span style="width:50%"></span></span><span class="ex-s" title="cosine similarity">0.50</span></li><li><span class="cls-l">car</span><span class="cls-bar"><span style="width:48%"></span></span><span class="ex-s" title="cosine similarity">0.48</span></li></ol></figure>
+        <figure class="cls"><img class="ex-img" src="static/examples/test_03783.jpg" width="420" height="560" alt="A medium-close-up view of a layered cake that is brown." loading="lazy" decoding="async"><ol class="cls-top"><li class="ok"><span class="cls-l">cake ✓</span><span class="cls-bar"><span style="width:70%"></span></span><span class="ex-s" title="cosine similarity">0.70</span></li><li><span class="cls-l">car</span><span class="cls-bar"><span style="width:42%"></span></span><span class="ex-s" title="cosine similarity">0.42</span></li><li><span class="cls-l">clock</span><span class="cls-bar"><span style="width:42%"></span></span><span class="ex-s" title="cosine similarity">0.42</span></li></ol></figure>
+        <figure class="cls"><img class="ex-img" src="static/examples/test_03362.jpg" width="560" height="420" alt="A close-up, upward view of an ornate black round clock with a white face attached to the side of a black pole." loading="lazy" decoding="async"><ol class="cls-top"><li class="ok"><span class="cls-l">clock ✓</span><span class="cls-bar"><span style="width:68%"></span></span><span class="ex-s" title="cosine similarity">0.68</span></li><li><span class="cls-l">bridge</span><span class="cls-bar"><span style="width:43%"></span></span><span class="ex-s" title="cosine similarity">0.43</span></li><li><span class="cls-l">bus</span><span class="cls-bar"><span style="width:41%"></span></span><span class="ex-s" title="cosine similarity">0.41</span></li></ol></figure>
+      </div>
+      <p class="note">Zero-shot classification: 8 DOCCI test photos with one clear subject, each against 12 class names embedded as plain text (dog, cat, bird, flower, car, bicycle, cake, clock, boat, bridge, train, bus). ✓ marks the photo's class.</p>
+    </div>
+    <div role="tabpanel" id="p-ex-page" aria-labelledby="t-ex-page" class="panel" hidden>
+      <div class="ex-list">
+        <div class="ex">
+          <p class="ex-q">How do the error-handling mechanisms of the find() and index() string methods compare when a substring is not found in Python?<small>Introduction to Python Programming, OpenStax, CC BY 4.0</small></p>
+          <ol class="ex-top pages"><li class="ok"><img class="ex-img page" src="static/examples/computer_science-145.jpg" width="587" height="760" alt="A page of Introduction to Python Programming, OpenStax" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.55</span><span class="ex-ok" aria-label="the relevant page">✓</span><a class="ex-src" href="https://openstax.org/details/books/introduction-python-programming">OpenStax</a></li><li><img class="ex-img page" src="static/examples/computer_science-143.jpg" width="587" height="760" alt="A page of Introduction to Python Programming, OpenStax" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.42</span><a class="ex-src" href="https://openstax.org/details/books/introduction-python-programming">OpenStax</a></li><li><img class="ex-img page" src="static/examples/computer_science-270.jpg" width="587" height="760" alt="A page of Introduction to Python Programming, OpenStax" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.37</span><a class="ex-src" href="https://openstax.org/details/books/introduction-python-programming">OpenStax</a></li></ol>
+        </div>
+        <div class="ex">
+          <p class="ex-q">Who operates the nodes in the Tor network?<small>Introduction to Computer Science, OpenStax, CC BY 4.0</small></p>
+          <ol class="ex-top pages"><li class="ok"><img class="ex-img page" src="static/examples/computer_science-1262.jpg" width="587" height="760" alt="A page of Introduction to Computer Science, OpenStax" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.53</span><span class="ex-ok" aria-label="the relevant page">✓</span><a class="ex-src" href="https://openstax.org/details/books/introduction-computer-science">OpenStax</a></li><li><img class="ex-img page" src="static/examples/computer_science-1223.jpg" width="587" height="760" alt="A page of Introduction to Computer Science, OpenStax" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.26</span><a class="ex-src" href="https://openstax.org/details/books/introduction-computer-science">OpenStax</a></li><li><img class="ex-img page" src="static/examples/computer_science-89.jpg" width="587" height="760" alt="A page of Introduction to Python Programming, OpenStax" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.24</span><a class="ex-src" href="https://openstax.org/details/books/introduction-python-programming">OpenStax</a></li></ol>
+        </div>
+        <div class="ex">
+          <p class="ex-q">What were the strengths available for Olmesartan Medoxomil pills in the 2017 fiscal year?<small>A U.S. FDA presentation on generic drugs, 2017, public domain</small></p>
+          <ol class="ex-top pages"><li class="ok"><img class="ex-img page" src="static/examples/pharmaceuticals-121.jpg" width="760" height="570" alt="A page of A U.S. FDA presentation on generic drugs, 2017" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.51</span><span class="ex-ok" aria-label="the relevant page">✓</span><a class="ex-src" href="https://www.fda.gov/about-fda/center-drug-evaluation-and-research-cder/meeting-presentations-drugs">U.S. FDA</a></li><li><img class="ex-img page" src="static/examples/pharmaceuticals-115.jpg" width="760" height="570" alt="A page of A U.S. FDA presentation on generic drugs, 2017" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.34</span><a class="ex-src" href="https://www.fda.gov/about-fda/center-drug-evaluation-and-research-cder/meeting-presentations-drugs">U.S. FDA</a></li><li><img class="ex-img page" src="static/examples/pharmaceuticals-2019.jpg" width="760" height="570" alt="A page of A U.S. FDA presentation on abuse-deterrent opioids, 2017" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.33</span><a class="ex-src" href="https://www.fda.gov/about-fda/center-drug-evaluation-and-research-cder/meeting-presentations-drugs">U.S. FDA</a></li></ol>
+        </div>
+        <div class="ex">
+          <p class="ex-q">By what percent did the proportion of opioid-related deaths involving benzodiazepine change from 2004 to 2011?<small>A U.S. FDA presentation on abuse-deterrent opioids, 2017, public domain</small></p>
+          <ol class="ex-top pages"><li class="ok"><img class="ex-img page" src="static/examples/pharmaceuticals-2019.jpg" width="760" height="570" alt="A page of A U.S. FDA presentation on abuse-deterrent opioids, 2017" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.58</span><span class="ex-ok" aria-label="the relevant page">✓</span><a class="ex-src" href="https://www.fda.gov/about-fda/center-drug-evaluation-and-research-cder/meeting-presentations-drugs">U.S. FDA</a></li><li><img class="ex-img page" src="static/examples/pharmaceuticals-2004.jpg" width="760" height="570" alt="A page of A U.S. FDA presentation on abuse-deterrent opioids, 2017" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.32</span><a class="ex-src" href="https://www.fda.gov/about-fda/center-drug-evaluation-and-research-cder/meeting-presentations-drugs">U.S. FDA</a></li><li><img class="ex-img page" src="static/examples/pharmaceuticals-1998.jpg" width="760" height="570" alt="A page of A U.S. FDA presentation on abuse-deterrent opioids, 2017" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.31</span><a class="ex-src" href="https://www.fda.gov/about-fda/center-drug-evaluation-and-research-cder/meeting-presentations-drugs">U.S. FDA</a></li></ol>
+        </div>
+        <div class="ex">
+          <p class="ex-q">Which country in Europe had the highest self-employment rate?<small>Annual Report on Intra-EU Labour Mobility 2024, Publications Office of the EU, CC BY 4.0</small></p>
+          <ol class="ex-top pages"><li class="ok"><img class="ex-img page" src="static/examples/hr-483.jpg" width="537" height="760" alt="A page of Annual Report on Intra-EU Labour Mobility 2024, Publications Office of the EU" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.57</span><span class="ex-ok" aria-label="the relevant page">✓</span><a class="ex-src" href="https://op.europa.eu/en/publication-detail/-/publication/18e1e399-e50c-11ef-bc1c-01aa75ed71a1/language-en">EU</a></li><li><img class="ex-img page" src="static/examples/hr-368.jpg" width="760" height="537" alt="A page of Annual Report on Intra-EU Labour Mobility 2024, Publications Office of the EU" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.38</span><a class="ex-src" href="https://op.europa.eu/en/publication-detail/-/publication/18e1e399-e50c-11ef-bc1c-01aa75ed71a1/language-en">EU</a></li><li><img class="ex-img page" src="static/examples/hr-415.jpg" width="537" height="760" alt="A page of Annual Report on Intra-EU Labour Mobility 2024, Publications Office of the EU" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.38</span><a class="ex-src" href="https://op.europa.eu/en/publication-detail/-/publication/18e1e399-e50c-11ef-bc1c-01aa75ed71a1/language-en">EU</a></li></ol>
+        </div>
+        <div class="ex">
+          <p class="ex-q">What combination is used for the &quot;pick-mattock&quot; as per the NAVAIR manual?<small>Technical Order 32-1-101, U.S. Air Force, approved for public release</small></p>
+          <ol class="ex-top pages"><li class="ok"><img class="ex-img page" src="static/examples/industrial-4395.jpg" width="595" height="760" alt="A page of Technical Order 32-1-101, U.S. Air Force" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.52</span><span class="ex-ok" aria-label="the relevant page">✓</span><a class="ex-src" href="https://www.robins.af.mil/Portals/59/6%20June_TO%2032-1-101.pdf">U.S. Air Force</a></li><li><img class="ex-img page" src="static/examples/industrial-4288.jpg" width="595" height="760" alt="A page of Technical Order 32-1-101, U.S. Air Force" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.42</span><a class="ex-src" href="https://www.robins.af.mil/Portals/59/6%20June_TO%2032-1-101.pdf">U.S. Air Force</a></li><li><img class="ex-img page" src="static/examples/industrial-4407.jpg" width="595" height="760" alt="A page of Technical Order 32-1-101, U.S. Air Force" loading="lazy" decoding="async"><span class="ex-s" title="cosine similarity">0.40</span><a class="ex-src" href="https://www.robins.af.mil/Portals/59/6%20June_TO%2032-1-101.pdf">U.S. Air Force</a></li></ol>
+        </div>
+      </div>
+      <p class="note">6 English questions from ViDoRe V3 (<a href="https://huggingface.co/datasets/vidore/vidore_v3_computer_science">computer science</a>, <a href="https://huggingface.co/datasets/vidore/vidore_v3_hr">hr</a>, <a href="https://huggingface.co/datasets/vidore/vidore_v3_industrial">industrial</a>, <a href="https://huggingface.co/datasets/vidore/vidore_v3_pharmaceuticals">pharmaceuticals</a>) against 24 pages: each question's relevant page and three other pages of the same document. Every page links to its document. ✓ marks the relevant page.</p>
+    </div>
+    <p class="note credits">Photos: <a href="https://huggingface.co/datasets/google/docci">DOCCI</a> (Onoe et al., 2024), CC BY 4.0. Questions: ViDoRe V3, CC BY 4.0. Pages: OpenStax textbooks (CC BY 4.0), U.S. FDA presentations (public domain), a report of the Publications Office of the European Union (CC BY 4.0), and a U.S. Air Force technical order (approved for public release).</p>
+    <!-- examples:end -->
+  </section>
+
+  <section id="method" class="reveal">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><h3>One format for many tasks</h3>
+        <p>Classification labels, VQA answers, captions, document questions, and image edits become query–target pairs
+          with task instructions and explicit negatives.</p></div>
+      <div class="step"><span class="num">2</span><h3>Stage 1: contrastive</h3>
+        <p>LoRA adapters on the language model and the vision tower, trained with a contrastive loss over the 109
+          curated datasets. The 9B model also samples 13 web-pool datasets of DataComp-1B images.</p></div>
+      <div class="step"><span class="num">3</span><h3>Stage 2: decoupled distillation</h3>
+        <p>Wider language-model adapters and distillation from cached embeddings of
+          <a href="https://huggingface.co/Qwen/Qwen3-VL-Embedding-8B">Qwen3-VL-Embedding-8B</a> and
+          <a href="https://huggingface.co/tencent/WeMM-Embedding-9B">WeMM-Embedding-9B</a>.</p></div>
+    </div>
+    <figure class="figure narrow">
+      <img src="static/overview.png" width="1518" height="1248" alt="Heterogeneous annotations become query-target pairs; stage 1 is contrastive, stage 2 adds distillation">
+      <figcaption>Each input is one user turn that ends with an <code>&lt;embedding&gt;</code> token; the embedding is
+        the L2-normalized final hidden state at that token.</figcaption>
+    </figure>
+  </section>
+
+  <section id="data" class="reveal">
+    <h2>Training data</h2>
+    <p class="lead">109 curated datasets in seven groups. Sampling weights, not dataset sizes, set the mixture: the
+      image-editing corpora hold the most records, while the MMEB splits and the added sources supply most of what
+      stage 1 presents.</p>
+    <div class="chart" id="chart-mix"></div>
+    <div class="mix-legend" id="legend-mix"></div>
+    <p class="note">Records in the released curated corpus, and the pairs that the final 2B recipe's stage 1 presents
+      (repeats included). Hover a segment for its numbers. The 9B model's stage 1 also samples the web pool.</p>
+
+    <!-- datasets:start -->
+  <div class="ds-browser">
+    <div class="ds-head">
+      <h3>Browse the 109 datasets</h3>
+      <input type="search" class="ds-search" id="ds-search" placeholder="Search by name or source" aria-label="Search the datasets" autocomplete="off">
+    </div>
+    <div class="ds-filters" role="group" aria-label="Show one category">
+      <button type="button" class="chip" data-cat="all" aria-pressed="true">All <span>109</span></button>
+      <button type="button" class="chip" data-cat="classification" aria-pressed="false">Classification <span>13</span></button>
+      <button type="button" class="chip" data-cat="vqa" aria-pressed="false">VQA <span>18</span></button>
+      <button type="button" class="chip" data-cat="image_text" aria-pressed="false">Image–text <span>7</span></button>
+      <button type="button" class="chip" data-cat="grounding" aria-pressed="false">Grounding <span>5</span></button>
+      <button type="button" class="chip" data-cat="documents" aria-pressed="false">Documents <span>28</span></button>
+      <button type="button" class="chip" data-cat="editing" aria-pressed="false">Editing <span>28</span></button>
+      <button type="button" class="chip" data-cat="text" aria-pressed="false">Text <span>10</span></button>
+    </div>
+    <div class="ds-grid" id="ds-grid">
+      <a class="ds" data-cat="classification" data-text="imagenet-21k classification/imagenet-21k timm/imagenet-w21-wds classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/imagenet-21k">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">ImageNet-21k</b>
+        <span class="ds-src">timm/imagenet-w21-wds</span>
+        <span class="ds-meta">13.0M records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="llava-1.5 and open-llava-next instructions vqa/llavanext-vqa llava-1.5 665k, open-llava-next-mix1m vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/llavanext-vqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">LLaVA-1.5 and Open-LLaVA-NeXT instructions</b>
+        <span class="ds-src">LLaVA-1.5 665K, Open-LLaVA-NeXT-mix1M</span>
+        <span class="ds-meta">451K records · images included</span>
+      </a>
+      <a class="ds" data-cat="image_text" data-text="visualnews full release, caption to image image_text/visualnews-t2i visualnews, the authors&#x27; release image–text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/image_text/visualnews-t2i">
+        <span class="ds-row"><span class="ds-cat">Image–text</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">VisualNews full release, caption to image</b>
+        <span class="ds-src">VisualNews, the authors&#x27; release</span>
+        <span class="ds-meta">1.2M records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="grounding" data-text="open images boxes grounding/oi-crop nvidia/nemotron-vlm-dataset-v2 grounding" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/grounding/oi-crop">
+        <span class="ds-row"><span class="ds-cat">Grounding</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">Open Images boxes</b>
+        <span class="ds-src">nvidia/Nemotron-VLM-Dataset-v2</span>
+        <span class="ds-meta">1.0M records · images included</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="docmatix-ir, hard negatives documents/docmatix-ir-hn tevatron/docmatix-ir documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/docmatix-ir-hn">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">Docmatix-IR, hard negatives</b>
+        <span class="ds-src">Tevatron/docmatix-ir</span>
+        <span class="ds-meta">1.0M records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="scaleedit-12m editing/scaleedit internvl-u/scaleedit-12m editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/scaleedit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">ScaleEdit-12M</b>
+        <span class="ds-src">InternVL-U/ScaleEdit-12M</span>
+        <span class="ds-meta">4.5M records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="text" data-text="gooaq text/gooaq sentence-transformers/gooaq text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/text/gooaq">
+        <span class="ds-row"><span class="ds-cat">Text</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">GooAQ</b>
+        <span class="ds-src">sentence-transformers/gooaq</span>
+        <span class="ds-meta">1.2M records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="classification" data-text="places365 classification/places365 places365-standard classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/places365">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">Places365</b>
+        <span class="ds-src">Places365-Standard</span>
+        <span class="ds-meta">1.8M records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="dvqa vqa/cauldron-dvqa huggingfacem4/the_cauldron vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/cauldron-dvqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">DVQA</b>
+        <span class="ds-src">HuggingFaceM4/the_cauldron</span>
+        <span class="ds-meta">255K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="image_text" data-text="visualnews full release, image to caption image_text/visualnews-i2t visualnews, the authors&#x27; release image–text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/image_text/visualnews-i2t">
+        <span class="ds-row"><span class="ds-cat">Image–text</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">VisualNews full release, image to caption</b>
+        <span class="ds-src">VisualNews, the authors&#x27; release</span>
+        <span class="ds-meta">1.2M records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="grounding" data-text="referring expressions, region crops grounding/refexp-crop llava-1.5 665k (refcoco, visual genome) grounding" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/grounding/refexp-crop">
+        <span class="ds-row"><span class="ds-cat">Grounding</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">Referring expressions, region crops</b>
+        <span class="ds-src">LLaVA-1.5 665K (RefCOCO, Visual Genome)</span>
+        <span class="ds-meta">261K records · images included</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="docbank, text spans documents/docbank-spans liminghao1630/docbank documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/docbank-spans">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">DocBank, text spans</b>
+        <span class="ds-src">liminghao1630/DocBank</span>
+        <span class="ds-meta">613K records · images included</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="ultraedit editing/ultraedit-v2 bleachnick/ultraedit editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/ultraedit-v2">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">UltraEdit</b>
+        <span class="ds-src">BleachNick/UltraEdit</span>
+        <span class="ds-meta">4.0M records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="text" data-text="paq text/paq sentence-transformers/paq text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/text/paq">
+        <span class="ds-row"><span class="ds-cat">Text</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">PAQ</b>
+        <span class="ds-src">sentence-transformers/paq</span>
+        <span class="ds-meta">1.2M records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="classification" data-text="uco3d classification/uco3d-full facebook/uco3d classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/uco3d-full">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">uCO3D</b>
+        <span class="ds-src">facebook/uco3d</span>
+        <span class="ds-meta">142K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="vqav2 vqa/cauldron-vqav2 huggingfacem4/the_cauldron vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/cauldron-vqav2">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">VQAv2</b>
+        <span class="ds-src">HuggingFaceM4/the_cauldron</span>
+        <span class="ds-meta">253K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="image_text" data-text="mscoco, image to caption image_text/mmeb-mscoco-i2t tiger-lab/mmeb-train image–text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/image_text/mmeb-mscoco-i2t">
+        <span class="ds-row"><span class="ds-cat">Image–text</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">MSCOCO, image to caption</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">100K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="grounding" data-text="visual7w pointing grounding/mmeb-visual7w-pointing visual7w, on mscoco images grounding" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/grounding/mmeb-visual7w-pointing">
+        <span class="ds-row"><span class="ds-cat">Grounding</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">Visual7W pointing</b>
+        <span class="ds-src">Visual7W, on MSCOCO images</span>
+        <span class="ds-meta">93.8K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="docbank, pages documents/docbank-pages liminghao1630/docbank documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/docbank-pages">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">DocBank, pages</b>
+        <span class="ds-src">liminghao1630/DocBank</span>
+        <span class="ds-meta">249K records · images included</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="crispedit-2m editing/crispedit weichow/crispedit-2m editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/crispedit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">CrispEdit-2M</b>
+        <span class="ds-src">WeiChow/CrispEdit-2M</span>
+        <span class="ds-meta">2.2M records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="text" data-text="ms marco qa v2.1 text/msmarco-v21 microsoft/ms_marco text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/text/msmarco-v21">
+        <span class="ds-row"><span class="ds-cat">Text</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">MS MARCO QA v2.1</b>
+        <span class="ds-src">microsoft/ms_marco</span>
+        <span class="ds-meta">500K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="classification" data-text="imagenet-1k classification/mmeb-imagenet-1k tiger-lab/mmeb-train classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/mmeb-imagenet-1k">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">ImageNet-1K</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">100K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="mapqa vqa/mapqa mapqa, synthetic maps vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/mapqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">MapQA</b>
+        <span class="ds-src">MapQA, synthetic maps</span>
+        <span class="ds-meta">78.1K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="image_text" data-text="visualnews, image to caption image_text/mmeb-visualnews-i2t tiger-lab/mmeb-train image–text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/image_text/mmeb-visualnews-i2t">
+        <span class="ds-row"><span class="ds-cat">Image–text</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">VisualNews, image to caption</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">99.9K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="grounding" data-text="referring expressions, matching grounding/refexp-matching llava-1.5 665k (refcoco, visual genome) grounding" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/grounding/refexp-matching">
+        <span class="ds-row"><span class="ds-cat">Grounding</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">Referring expressions, matching</b>
+        <span class="ds-src">LLaVA-1.5 665K (RefCOCO, Visual Genome)</span>
+        <span class="ds-meta">72.4K records · images included</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="oven, text answers documents/oven-text tiger-lab/m-beir documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/oven-text">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">OVEN, text answers</b>
+        <span class="ds-src">TIGER-Lab/M-BEIR</span>
+        <span class="ds-meta">151K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="anyedit editing/anyedit bin1117/anyedit editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/anyedit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">AnyEdit</b>
+        <span class="ds-src">Bin1117/AnyEdit</span>
+        <span class="ds-meta">2.1M records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="text" data-text="ms marco passages text/msmarco-passage tevatron/msmarco-passage text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/text/msmarco-passage">
+        <span class="ds-row"><span class="ds-cat">Text</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">MS MARCO passages</b>
+        <span class="ds-src">Tevatron/msmarco-passage</span>
+        <span class="ds-meta">300K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="classification" data-text="geode, by object classification/geode-obj mlap/geode classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/geode-obj">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">GeoDE, by object</b>
+        <span class="ds-src">MLap/GeoDE</span>
+        <span class="ds-meta">61.9K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="visual7w vqa/mmeb-visual7w tiger-lab/mmeb-train vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/mmeb-visual7w">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">Visual7W</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">69.8K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="image_text" data-text="visdial image_text/mmeb-visdial tiger-lab/mmeb-train image–text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/image_text/mmeb-visdial">
+        <span class="ds-row"><span class="ds-cat">Image–text</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">VisDial</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">99.2K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="grounding" data-text="mscoco grounding grounding/mmeb-mscoco-grd tiger-lab/mmeb-train grounding" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/grounding/mmeb-mscoco-grd">
+        <span class="ds-row"><span class="ds-cat">Grounding</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">MSCOCO grounding</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">27.8K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="infoseek, text answers documents/infoseek-text tiger-lab/m-beir documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/infoseek-text">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">InfoSeek, text answers</b>
+        <span class="ds-src">TIGER-Lab/M-BEIR</span>
+        <span class="ds-meta">141K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="unicedit-10m editing/unicedit xiaotanhua/unicedit-10m editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/unicedit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">UnicEdit-10M</b>
+        <span class="ds-src">xiaotanhua/UnicEdit-10M</span>
+        <span class="ds-meta">1.7M records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="text" data-text="fever text/fever copenlu/fever_gold_evidence text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/text/fever">
+        <span class="ds-row"><span class="ds-cat">Text</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">FEVER</b>
+        <span class="ds-src">copenlu/fever_gold_evidence</span>
+        <span class="ds-meta">187K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="classification" data-text="geode, by country classification/geode-country mlap/geode classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/geode-country">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">GeoDE, by country</b>
+        <span class="ds-src">MLap/GeoDE</span>
+        <span class="ds-meta">61.9K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="gqa vqa/mmeb-gqa lmms-lab/gqa vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/mmeb-gqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">GQA</b>
+        <span class="ds-src">lmms-lab/GQA</span>
+        <span class="ds-meta">48.0K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="image_text" data-text="mscoco, caption to image image_text/mmeb-mscoco-t2i tiger-lab/mmeb-train image–text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/image_text/mmeb-mscoco-t2i">
+        <span class="ds-row"><span class="ds-cat">Image–text</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">MSCOCO, caption to image</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">50.0K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="oven, photo and question documents/mmeb-oven tiger-lab/m-beir documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/mmeb-oven">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">OVEN, photo and question</b>
+        <span class="ds-src">TIGER-Lab/M-BEIR</span>
+        <span class="ds-meta">133K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="seed-data-edit, part 1 editing/seededit ailab-cvc/seed-data-edit-part1-openimages editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/seededit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">SEED-Data-Edit, part 1</b>
+        <span class="ds-src">AILab-CVC/SEED-Data-Edit-Part1-Openimages</span>
+        <span class="ds-meta">1.5M records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="text" data-text="hotpotqa text/hotpotqa sentence-transformers/hotpotqa text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/text/hotpotqa">
+        <span class="ds-row"><span class="ds-cat">Text</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">HotpotQA</b>
+        <span class="ds-src">sentence-transformers/hotpotqa</span>
+        <span class="ds-meta">169K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="classification" data-text="n24news classification/mmeb-n24news tiger-lab/mmeb-train classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/mmeb-n24news">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">N24News</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">48.5K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="docmatix vqa/docmatix huggingfacem4/docmatix vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/docmatix">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">Docmatix</b>
+        <span class="ds-src">HuggingFaceM4/Docmatix</span>
+        <span class="ds-meta">47.2K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="image_text" data-text="visualnews, caption to image image_text/mmeb-visualnews-t2i tiger-lab/mmeb-train image–text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/image_text/mmeb-visualnews-t2i">
+        <span class="ds-row"><span class="ds-cat">Image–text</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">VisualNews, caption to image</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">49.9K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="infoseek, photo and question documents/infoseek tiger-lab/m-beir documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/infoseek">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">InfoSeek, photo and question</b>
+        <span class="ds-src">TIGER-Lab/M-BEIR</span>
+        <span class="ds-meta">124K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="omniedit-filtered-1.2m editing/omniedit tiger-lab/omniedit-filtered-1.2m editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/omniedit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">OmniEdit-Filtered-1.2M</b>
+        <span class="ds-src">TIGER-Lab/OmniEdit-Filtered-1.2M</span>
+        <span class="ds-meta">1.2M records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="text" data-text="quora duplicate questions text/quora-dup sentence-transformers/quora-duplicates text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/text/quora-dup">
+        <span class="ds-row"><span class="ds-cat">Text</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">Quora duplicate questions</b>
+        <span class="ds-src">sentence-transformers/quora-duplicates</span>
+        <span class="ds-meta">100K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="classification" data-text="openstreetview-5m, by country classification/osv5m-country osv5m/osv5m classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/osv5m-country">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">OpenStreetView-5M, by country</b>
+        <span class="ds-src">osv5m/osv5m</span>
+        <span class="ds-meta">48.5K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="docvqa vqa/mmeb-docvqa tiger-lab/mmeb-train vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/mmeb-docvqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">DocVQA</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">39.5K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="docvqa and infographicsvqa, question to page documents/docvqa-q2page docvqa, infographicsvqa documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/docvqa-q2page">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">DocVQA and InfographicsVQA, question to page</b>
+        <span class="ds-src">DocVQA, InfographicsVQA</span>
+        <span class="ds-meta">111K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="gpt-image-edit-1.5m, omniedit part editing/gptimageedit-omniedit ucsc-vlaa/gpt-image-edit-1.5m editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/gptimageedit-omniedit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">GPT-Image-Edit-1.5M, OmniEdit part</b>
+        <span class="ds-src">UCSC-VLAA/GPT-Image-Edit-1.5M</span>
+        <span class="ds-meta">967K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="text" data-text="natural questions text/nq sentence-transformers/natural-questions text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/text/nq">
+        <span class="ds-row"><span class="ds-cat">Text</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">Natural Questions</b>
+        <span class="ds-src">sentence-transformers/natural-questions</span>
+        <span class="ds-meta">99.2K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="classification" data-text="country211, training split classification/mmeb-country211 openai clip, country211.tgz classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/mmeb-country211">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">Country211, training split</b>
+        <span class="ds-src">OpenAI CLIP, country211.tgz</span>
+        <span class="ds-meta">31.6K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="textvqa vqa/mmeb-textvqa lmms-lab/textvqa vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/mmeb-textvqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">TextVQA</b>
+        <span class="ds-src">lmms-lab/textvqa</span>
+        <span class="ds-meta">31.3K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="vdr multilingual, spanish documents/vdr-es-hn llamaindex/vdr-multilingual-train documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/vdr-es-hn">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">VDR multilingual, Spanish</b>
+        <span class="ds-src">llamaindex/vdr-multilingual-train</span>
+        <span class="ds-meta">58.7K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="pipe (paint by inpaint) editing/pipe paint-by-inpaint/pipe editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/pipe">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">PIPE (Paint by Inpaint)</b>
+        <span class="ds-src">paint-by-inpaint/PIPE</span>
+        <span class="ds-meta">882K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="text" data-text="triviaqa text/trivia-qa mandarjoshi/trivia_qa text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/text/trivia-qa">
+        <span class="ds-row"><span class="ds-cat">Text</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">TriviaQA</b>
+        <span class="ds-src">mandarjoshi/trivia_qa</span>
+        <span class="ds-meta">77.1K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="classification" data-text="sun397 classification/mmeb-sun397 tiger-lab/mmeb-train classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/mmeb-sun397">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">SUN397</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">19.7K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="tqa vqa/lov-tqa lmms-lab/llava-onevision-data vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/lov-tqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">TQA</b>
+        <span class="ds-src">lmms-lab/LLaVA-OneVision-Data</span>
+        <span class="ds-meta">29.8K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="vdr multilingual, german documents/vdr-de-hn llamaindex/vdr-multilingual-train documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/vdr-de-hn">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">VDR multilingual, German</b>
+        <span class="ds-src">llamaindex/vdr-multilingual-train</span>
+        <span class="ds-meta">58.2K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="nein editing/nein nhatttanbui/nein editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/nein">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">NeIn</b>
+        <span class="ds-src">nhatttanbui/NeIn</span>
+        <span class="ds-meta">686K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="text" data-text="allnli (snli and multinli) text/allnli sentence-transformers/all-nli text" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/text/allnli">
+        <span class="ds-row"><span class="ds-cat">Text</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">AllNLI (SNLI and MultiNLI)</b>
+        <span class="ds-src">sentence-transformers/all-nli</span>
+        <span class="ds-meta">55.3K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="classification" data-text="country211, validation split classification/country211-valid openai clip, country211.tgz classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/country211-valid">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">Country211, validation split</b>
+        <span class="ds-src">OpenAI CLIP, country211.tgz</span>
+        <span class="ds-meta">10.6K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="chartqa vqa/mmeb-chartqa tiger-lab/mmeb-train vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/mmeb-chartqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">ChartQA</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">28.1K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="edis documents/mmeb-edis tiger-lab/m-beir documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/mmeb-edis">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">EDIS</b>
+        <span class="ds-src">TIGER-Lab/M-BEIR</span>
+        <span class="ds-meta">57.3K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="imgedit, single-turn editing/imgedit sysuyy/imgedit editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/imgedit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">ImgEdit, single-turn</b>
+        <span class="ds-src">sysuyy/ImgEdit</span>
+        <span class="ds-meta">640K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="classification" data-text="hatefulmemes classification/mmeb-hatefulmemes tiger-lab/mmeb-train classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/mmeb-hatefulmemes">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">HatefulMemes</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">8.5K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="infographicsvqa vqa/mmeb-infographicsvqa tiger-lab/mmeb-train vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/mmeb-infographicsvqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">InfographicsVQA</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">23.9K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="plotqa (visrag) documents/visrag-plotqa openbmb/visrag-ret-train-in-domain-data documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/visrag-plotqa">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">PlotQA (VisRAG)</b>
+        <span class="ds-src">openbmb/VisRAG-Ret-Train-In-domain-data</span>
+        <span class="ds-meta">55.4K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="pico-banana-400k, single-turn editing/picobanana apple, ml-site.cdn-apple.com editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/picobanana">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">Pico-Banana-400K, single-turn</b>
+        <span class="ds-src">Apple, ml-site.cdn-apple.com</span>
+        <span class="ds-meta">491K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="classification" data-text="voc2007 classification/mmeb-voc2007 tiger-lab/mmeb-train classification" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/classification/mmeb-voc2007">
+        <span class="ds-row"><span class="ds-cat">Classification</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">VOC2007</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">7.8K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="st-vqa vqa/cauldron-st-vqa huggingfacem4/the_cauldron vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/cauldron-st-vqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">ST-VQA</b>
+        <span class="ds-src">HuggingFaceM4/the_cauldron</span>
+        <span class="ds-meta">23.1K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="vdr multilingual, french documents/vdr-fr-hn llamaindex/vdr-multilingual-train documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/vdr-fr-hn">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">VDR multilingual, French</b>
+        <span class="ds-src">llamaindex/vdr-multilingual-train</span>
+        <span class="ds-meta">55.3K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="nhr-edit, part 2 editing/nhredit2 iitolstykh/nhr-edit-part2 editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/nhredit2">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">NHR-Edit, part 2</b>
+        <span class="ds-src">iitolstykh/NHR-Edit-part2</span>
+        <span class="ds-meta">321K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="vizwiz vqa/mmeb-vizwiz vizwiz.org vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/mmeb-vizwiz">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">VizWiz</b>
+        <span class="ds-src">vizwiz.org</span>
+        <span class="ds-meta">20.5K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="vdr multilingual, italian documents/vdr-it-hn llamaindex/vdr-multilingual-train documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/vdr-it-hn">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">VDR multilingual, Italian</b>
+        <span class="ds-src">llamaindex/vdr-multilingual-train</span>
+        <span class="ds-meta">54.9K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="instructpix2pix, clip-filtered editing/ip2p timbrooks/instructpix2pix-clip-filtered editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/ip2p">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">InstructPix2Pix, CLIP-filtered</b>
+        <span class="ds-src">timbrooks/instructpix2pix-clip-filtered</span>
+        <span class="ds-meta">313K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="a-okvqa vqa/mmeb-a-okvqa tiger-lab/mmeb-train vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/mmeb-a-okvqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">A-OKVQA</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">17.1K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="vdr multilingual, english documents/vdr-en-hn llamaindex/vdr-multilingual-train documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/vdr-en-hn">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">VDR multilingual, English</b>
+        <span class="ds-src">llamaindex/vdr-multilingual-train</span>
+        <span class="ds-meta">53.5K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="pica-100k editing/pica andrew613/pica-100k editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/pica">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">PICA-100K</b>
+        <span class="ds-src">Andrew613/PICA-100K</span>
+        <span class="ds-meta">312K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="ok-vqa vqa/mmeb-ok-vqa tiger-lab/mmeb-train vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/mmeb-ok-vqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">OK-VQA</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">9.0K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="web pdfs (colpali), hard negatives documents/colpali-pdf-hn vidore/colpali_train_set documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/colpali-pdf-hn">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">Web PDFs (ColPali), hard negatives</b>
+        <span class="ds-src">vidore/colpali_train_set</span>
+        <span class="ds-meta">45.7K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="nhr-edit editing/nhredit iitolstykh/nhr-edit editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/nhredit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">NHR-Edit</b>
+        <span class="ds-src">iitolstykh/NHR-Edit</span>
+        <span class="ds-meta">265K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="ai2d vqa/lov-ai2d lmms-lab/llava-onevision-data vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/lov-ai2d">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">AI2D</b>
+        <span class="ds-src">lmms-lab/LLaVA-OneVision-Data</span>
+        <span class="ds-meta">7.4K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="wiki-ss-nq documents/mmeb-wiki-ss-nq tevatron/wiki-ss-nq documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/mmeb-wiki-ss-nq">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">Wiki-SS-NQ</b>
+        <span class="ds-src">Tevatron/wiki-ss-nq</span>
+        <span class="ds-meta">40.4K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="dress-ed editing/dressed dress-ed, on dress code images editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/dressed">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">Dress-ED</b>
+        <span class="ds-src">Dress-ED, on Dress Code images</span>
+        <span class="ds-meta">264K records · images included</span>
+      </a>
+      <a class="ds" data-cat="vqa" data-text="scienceqa vqa/mmeb-scienceqa derek-thomas/scienceqa vqa" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/vqa/mmeb-scienceqa">
+        <span class="ds-row"><span class="ds-cat">VQA</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">ScienceQA</b>
+        <span class="ds-src">derek-thomas/ScienceQA</span>
+        <span class="ds-meta">4.6K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="docvqa (colpali) documents/colpali-docvqa vidore/colpali_train_set documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/colpali-docvqa">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">DocVQA (ColPali)</b>
+        <span class="ds-src">vidore/colpali_train_set</span>
+        <span class="ds-meta">39.3K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="weave editing/weave weichow/weave editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/weave">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">WEAVE</b>
+        <span class="ds-src">WeiChow/WEAVE</span>
+        <span class="ds-meta">199K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="arxivqa (visrag) documents/visrag-arxivqa openbmb/visrag-ret-train-in-domain-data documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/visrag-arxivqa">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">ArxivQA (VisRAG)</b>
+        <span class="ds-src">openbmb/VisRAG-Ret-Train-In-domain-data</span>
+        <span class="ds-meta">22.5K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="hq-edit editing/hqedit ucsc-vlaa/hq-edit editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/hqedit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">HQ-Edit</b>
+        <span class="ds-src">UCSC-VLAA/HQ-Edit</span>
+        <span class="ds-meta">197K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="infographicvqa (visrag) documents/visrag-infovqa openbmb/visrag-ret-train-in-domain-data documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/visrag-infovqa">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">InfographicVQA (VisRAG)</b>
+        <span class="ds-src">openbmb/VisRAG-Ret-Train-In-domain-data</span>
+        <span class="ds-meta">17.7K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="aurora editing/aurora mcgill-nlp/aurora editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/aurora">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">AURORA</b>
+        <span class="ds-src">McGill-NLP/AURORA</span>
+        <span class="ds-meta">169K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="webqa documents/mmeb-webqa tiger-lab/mmeb-train documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/mmeb-webqa">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">WebQA</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">17.2K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="gpt-image-edit-1.5m, ultraedit part editing/gptimageedit-ultraedit ucsc-vlaa/gpt-image-edit-1.5m editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/gptimageedit-ultraedit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">GPT-Image-Edit-1.5M, UltraEdit part</b>
+        <span class="ds-src">UCSC-VLAA/GPT-Image-Edit-1.5M</span>
+        <span class="ds-meta">100K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="tat-dqa (colpali) documents/colpali-tatdqa vidore/colpali_train_set documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/colpali-tatdqa">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">TAT-DQA (ColPali)</b>
+        <span class="ds-src">vidore/colpali_train_set</span>
+        <span class="ds-meta">12.4K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="gpt-image-edit-1.5m, hq-edit part editing/gptimageedit-hqedit ucsc-vlaa/gpt-image-edit-1.5m editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/gptimageedit-hqedit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">GPT-Image-Edit-1.5M, HQ-Edit part</b>
+        <span class="ds-src">UCSC-VLAA/GPT-Image-Edit-1.5M</span>
+        <span class="ds-meta">89.6K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="mp-docvqa (visrag) documents/visrag-mpdocvqa openbmb/visrag-ret-train-in-domain-data documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/visrag-mpdocvqa">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">MP-DocVQA (VisRAG)</b>
+        <span class="ds-src">openbmb/VisRAG-Ret-Train-In-domain-data</span>
+        <span class="ds-meta">10.6K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="cirr editing/mmeb-cirr tiger-lab/mmeb-train editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/mmeb-cirr">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-nc" title="Non-commercial or research-only terms, or terms that restrict redistribution">Non-commercial</span></span>
+        <b class="ds-name">CIRR</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">25.9K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="infographicvqa (colpali) documents/colpali-infovqa vidore/colpali_train_set documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/colpali-infovqa">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">InfographicVQA (ColPali)</b>
+        <span class="ds-src">vidore/colpali_train_set</span>
+        <span class="ds-meta">10.0K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="refedit editing/refedit bpathir1/refedit editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/refedit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">RefEdit</b>
+        <span class="ds-src">bpathir1/RefEdit</span>
+        <span class="ds-meta">17.9K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="slidevqa (visrag) documents/visrag-slidevqa openbmb/visrag-ret-train-in-domain-data documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/visrag-slidevqa">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">SlideVQA (VisRAG)</b>
+        <span class="ds-src">openbmb/VisRAG-Ret-Train-In-domain-data</span>
+        <span class="ds-meta">8.2K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="nights editing/mmeb-nights tiger-lab/mmeb-train editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/mmeb-nights">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">NIGHTS</b>
+        <span class="ds-src">TIGER-Lab/MMEB-train</span>
+        <span class="ds-meta">15.9K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="arxivqa (colpali), hard negatives documents/colpali-arxivqa-hn vidore/colpali_train_set documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/colpali-arxivqa-hn">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">ArxivQA (ColPali), hard negatives</b>
+        <span class="ds-src">vidore/colpali_train_set</span>
+        <span class="ds-meta">7.9K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="fashioniq editing/mmeb-fashioniq tiger-lab/m-beir editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/mmeb-fashioniq">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-tp" title="Open annotations; the images are under third-party terms">Open annotations</span></span>
+        <b class="ds-name">FashionIQ</b>
+        <span class="ds-src">TIGER-Lab/M-BEIR</span>
+        <span class="ds-meta">15.8K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="colpali training set, first 7.6k rows documents/colpali-train vidore/colpali_train_set documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/colpali-train">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">ColPali training set, first 7.6K rows</b>
+        <span class="ds-src">vidore/colpali_train_set</span>
+        <span class="ds-meta">7.6K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="magicbrush editing/magicbrush osunlp/magicbrush editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/magicbrush">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">MagicBrush</b>
+        <span class="ds-src">osunlp/MagicBrush</span>
+        <span class="ds-meta">8.6K records · rebuilds approximately</span>
+      </a>
+      <a class="ds" data-cat="documents" data-text="chartqa (visrag) documents/visrag-chartqa openbmb/visrag-ret-train-in-domain-data documents" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/documents/visrag-chartqa">
+        <span class="ds-row"><span class="ds-cat">Documents</span><span class="lic lic-ns" title="The publisher states no license">No license stated</span></span>
+        <b class="ds-name">ChartQA (VisRAG)</b>
+        <span class="ds-src">openbmb/VisRAG-Ret-Train-In-domain-data</span>
+        <span class="ds-meta">4.2K records · rebuilds exactly</span>
+      </a>
+      <a class="ds" data-cat="editing" data-text="humanedit editing/humanedit bryanw/humanedit editing" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/tree/main/editing/humanedit">
+        <span class="ds-row"><span class="ds-cat">Editing</span><span class="lic lic-p" title="The publisher&#x27;s license allows use and redistribution, or the dataset is our group&#x27;s">Permissive</span></span>
+        <b class="ds-name">HumanEdit</b>
+        <span class="ds-src">BryanW/HumanEdit</span>
+        <span class="ds-meta">5.8K records · rebuilds approximately</span>
+      </a>
+    </div>
+    <div class="ds-foot"><span id="ds-count" aria-live="polite"></span><button type="button" class="ds-more" id="ds-more" hidden>Show all 109</button></div>
+    <p class="note">Each card opens the dataset's folder in OpenEmbed-Data, which describes its source, license, and rebuild. <b>Rebuilds exactly</b>: the loader rebuilds the training records byte for byte from the original source; <b>approximately</b>: from the source's images, which our training copies had re-encoded; <b>images included</b>: the folder carries the images.</p>
+  </div>
+<!-- datasets:end -->
+
+    <div class="release">
+      <a class="rel" href="https://github.com/UCSC-VLAA/OpenEmbed">
+        <span class="rel-ico" aria-hidden="true">💻</span><b>Code</b>
+        <span>The JAX training stack for TPU, the settings of both stages of the four released models, and the MMEB-V2
+          evaluation in one command.</span></a>
+      <a class="rel" href="#models">
+        <span class="rel-ico" aria-hidden="true">🤗</span><b>Weights</b>
+        <span>OpenEmbed-0.8B, 2B, 4B, and 9B for Transformers, Sentence Transformers, and vLLM.</span></a>
+      <a class="rel" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data">
+        <span class="rel-ico" aria-hidden="true">🗂️</span><b>OpenEmbed-Data</b>
+        <span>The 109 curated datasets with per-record provenance and the loaders that rebuild the training shards; the
+          cached teacher embeddings (11.9M vectors for 75 datasets); the training metadata.</span></a>
+      <a class="rel" href="https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-WebPool">
+        <span class="rel-ico" aria-hidden="true">🌍</span><b>OpenEmbed-WebPool</b>
+        <span>Alt-texts, recaptions, and about 1.06B generated captions and questions for about 200M DataComp-1B
+          images, keyed by image id.</span></a>
+    </div>
+  </section>
+
+  <section id="demo" class="reveal">
+    <h2>Try it</h2>
+    <div class="demo">
+      <div class="demo-text">
+        <h3>Three searches and your own query, in a free Colab notebook</h3>
+        <p>OpenEmbed-2B with Sentence Transformers, every input with the instruction it was trained with: ranked results,
+          a similarity map, zero-shot labels, document pages, and a search box for your own words. It runs on a free T4,
+          with about 10 GB of GPU memory in float32.</p>
+        <a class="btn primary" href="https://colab.research.google.com/github/UCSC-VLAA/OpenEmbed/blob/main/examples/retrieval_demo.ipynb"><span class="ico" aria-hidden="true">▶</span>Open in Colab</a>
+      </div>
+      <div class="demo-tiles">
+        <div class="tile"><b>5 / 5</b><span>captions find their photo first</span><small>12 COCO photos</small></div>
+        <div class="tile"><b>12 / 12</b><span>photos get the right label, zero-shot</span><small>12 class names</small></div>
+        <div class="tile"><b>11 / 12</b><span>questions find their page first</span><small>12 InfographicVQA pages</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="start" class="reveal">
+    <h2>Quick start</h2>
+    <div class="tabs" role="tablist" aria-label="Quick start">
+      <button role="tab" id="t-st" aria-controls="p-st" aria-selected="true">Sentence Transformers</button>
+      <button role="tab" id="t-tf" aria-controls="p-tf" aria-selected="false" tabindex="-1">Transformers</button>
+      <button role="tab" id="t-vllm" aria-controls="p-vllm" aria-selected="false" tabindex="-1">vLLM</button>
+    </div>
+
+    <div role="tabpanel" id="p-st" aria-labelledby="t-st" class="panel">
+      <div class="code">
+        <button class="copy" type="button" data-copy="code-pip">Copy</button>
+        <pre id="code-pip"><code>pip install torch torchvision "transformers>=5.2.0" "sentence-transformers>=5.7.0"</code></pre>
+      </div>
+      <div class="code">
+        <button class="copy" type="button" data-copy="code-st">Copy</button>
+        <pre id="code-st"><code>import torch
+from PIL import Image
+from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer("UCSC-VLAA/OpenEmbed-2B", model_kwargs={"dtype": torch.bfloat16})
+
+queries = model.encode([
+    "Find me an everyday image that matches the given caption: A brown dog running on a beach.",
+    "Find a document image that matches the given query. What was the revenue in 2023?",
+])
+candidates = model.encode([
+    {"image": Image.open("dog.jpg"), "text": "Represent the given image."},
+    {"image": Image.open("annual_report_page.png")},
+])
+print(model.similarity(queries, candidates))</code></pre>
+      </div>
+      <p class="note">Use transformers 5.15 or later with Sentence Transformers: older versions keep the position offsets
+        of the last batch with images and can fail on a later batch without images.</p>
+    </div>
+
+    <div role="tabpanel" id="p-tf" aria-labelledby="t-tf" class="panel" hidden>
+      <div class="code">
+        <button class="copy" type="button" data-copy="code-tf">Copy</button>
+        <pre id="code-tf"><code>import torch
+import torch.nn.functional as F
+from PIL import Image
+from transformers import AutoModel, AutoProcessor
+
+model_id = "UCSC-VLAA/OpenEmbed-2B"
+processor = AutoProcessor.from_pretrained(model_id, use_fast=False)
+model = AutoModel.from_pretrained(model_id, dtype=torch.bfloat16).cuda().eval()
+
+
+def embed(inputs):
+    """inputs: dicts with an optional "image" (a PIL.Image) and an optional "text"."""
+    texts, images = [], []
+    for x in inputs:
+        content = [{"type": "image"}] if x.get("image") is not None else []
+        if x.get("text") or not content:
+            content.append({"type": "text", "text": x.get("text", "")})
+        texts.append(processor.apply_chat_template([{"role": "user", "content": content}], tokenize=False))
+        if x.get("image") is not None:
+            images.append(x["image"])
+    batch = processor(text=texts, images=images or None, padding=True, return_tensors="pt").to(model.device)
+    model.rope_deltas = None  # transformers &lt; 5.15 would reuse the last image batch's value
+    with torch.inference_mode():
+        hidden = model(**batch).last_hidden_state
+    last = batch["attention_mask"].sum(dim=1) - 1  # the &lt;embedding&gt; token
+    rows = torch.arange(hidden.size(0), device=hidden.device)
+    return F.normalize(hidden[rows, last].float(), dim=-1)  # shape (len(inputs), 2048)
+
+
+queries = embed([
+    {"text": "Find me an everyday image that matches the given caption: A brown dog running on a beach."},
+    {"text": "Find a document image that matches the given query. What was the revenue in 2023?"},
+])
+candidates = embed([
+    {"image": Image.open("dog.jpg"), "text": "Represent the given image."},
+    {"image": Image.open("annual_report_page.png")},
+])
+print(queries @ candidates.T)</code></pre>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="p-vllm" aria-labelledby="t-vllm" class="panel" hidden>
+      <div class="code">
+        <button class="copy" type="button" data-copy="code-vllm">Copy</button>
+        <pre id="code-vllm"><code>hf download UCSC-VLAA/OpenEmbed-2B --local-dir OpenEmbed-2B
+vllm serve OpenEmbed-2B --runner pooling --chat-template OpenEmbed-2B/embedding_chat_template.jinja \
+  --limit-mm-per-prompt.video=0
+
+# then, in Python
+import base64
+import requests
+
+
+def image_url(path):
+    return "data:image/jpeg;base64," + base64.b64encode(open(path, "rb").read()).decode()
+
+
+response = requests.post("http://localhost:8000/v1/embeddings", json={
+    "model": "OpenEmbed-2B",
+    "messages": [{"role": "user", "content": [
+        {"type": "image_url", "image_url": {"url": image_url("dog.jpg")}},
+        {"type": "text", "text": "Represent the given image."},
+    ]}],
+    "encoding_format": "float",
+})
+embedding = response.json()["data"][0]["embedding"]</code></pre>
+      </div>
+    </div>
+    <p class="note">No remote code is needed. Each model card lists the instruction of every task and how close each
+      path is to our evaluation.</p>
+  </section>
+
+  <section id="citation" class="reveal">
+    <h2>Citation</h2>
+    <div class="code">
+      <button class="copy" type="button" data-copy="bibtex">Copy</button>
+      <pre id="bibtex"><code>@article{liu2026openembed,
+  title   = {{OpenEmbed}: A Family of Frontier Multimodal Embedding Models with Open Data, Code, and Weights},
+  author  = {Liu, Yanqing and Zhang, Letian and Yao, Huaxiu and Zheng, Zeyu and Zhou, Yuyin and Xie, Cihang},
+  journal = {arXiv preprint arXiv:2612.02432},
+  year    = {2026}
+}</code></pre>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="foot-brand"><img src="static/logo.svg" alt="" width="28" height="28"><b>OpenEmbed</b></div>
+    <p><b>License.</b> Code: Apache 2.0. Weights: CC BY-NC 4.0. Data: each dataset under its own terms, listed in the
+      data repository.</p>
+    <p><b>Acknowledgements.</b> OpenEmbed builds on the <a href="https://huggingface.co/Qwen">Qwen3.5</a> base models and
+      distills from Qwen3-VL-Embedding-8B and WeMM-Embedding-9B. We follow WeMM-Embedding's input format, evaluate with
+      the MMEB-V2 code released with Qwen3-VL-Embedding, and thank the authors of the public datasets this work is built
+      on.</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden><img alt=""></div>
+<script src="app.js" defer></script>
+</body>
+</html>

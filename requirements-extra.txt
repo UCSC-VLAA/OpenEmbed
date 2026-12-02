@@ -1,0 +1,12 @@
+# Weight conversion (conversion/), the evaluation patch (src/openembed/eval/), the data builders and some tools.
+# Not needed to train.
+torch
+transformers
+safetensors
+pyarrow
+qwen-vl-utils
+av
+pytest
+# the MTEB entries (src/openembed/eval/mteb_models.py)
+sentence-transformers
+mteb

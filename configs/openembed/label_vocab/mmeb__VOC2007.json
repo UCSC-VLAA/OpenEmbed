@@ -1,0 +1,29 @@
+{
+ "dataset_id": "mmeb/VOC2007",
+ "n_labels": 20,
+ "source": "MMEB-v2 test tgt_text label set of VOC2007 (tests/fixtures/adapters/eval_label_sets.json, sha256 7d877f185c807bc51b4cfb4f4202fc0b4e1c6724b782ba245fe36f8d254f0ad7)",
+ "sha256": "7d877f185c807bc51b4cfb4f4202fc0b4e1c6724b782ba245fe36f8d254f0ad7",
+ "labels": [
+  "aeroplane",
+  "bicycle",
+  "bird",
+  "boat",
+  "bottle",
+  "bus",
+  "car",
+  "cat",
+  "chair",
+  "cow",
+  "diningtable",
+  "dog",
+  "horse",
+  "motorbike",
+  "person",
+  "pottedplant",
+  "sheep",
+  "sofa",
+  "train",
+  "tvmonitor"
+ ],
+ "eval_task": "VOC2007"
+}

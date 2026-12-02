@@ -1,0 +1,333 @@
+{
+ "_doc": "Build tests/fixtures/adapters/real_rows.tfrecord (+ .json index) from cached raw prefixes.\n\nText/int/float features are copied verbatim; every image-valued bytes feature is re-encoded to\na JPEG whose short side is 72 px (quality 85) unless listed in KEEP_IMAGES, so the fixture stays\nsmall. Records are addressed by (label, source uri, ordinal).",
+ "records": [
+  {
+   "i": 0,
+   "label": "hatefulmemes",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_train_tfrecords_hn/HatefulMemes/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 10783
+  },
+  {
+   "i": 1,
+   "label": "hatefulmemes",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_train_tfrecords_hn/HatefulMemes/part-00000.tfrecord",
+   "ordinal": 1,
+   "images_thumbnailed": 1,
+   "payload_bytes": 2956
+  },
+  {
+   "i": 2,
+   "label": "okvqa_hn",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_train_tfrecords_hn/OK-VQA/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 2727
+  },
+  {
+   "i": 3,
+   "label": "mscoco_t2i",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_train_tfrecords/MSCOCO_t2i/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 3258
+  },
+  {
+   "i": 4,
+   "label": "visdial_hn",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_train_tfrecords_hn/VisDial/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 2893
+  },
+  {
+   "i": 5,
+   "label": "mscoco_i2t_hn",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_train_tfrecords_hn/MSCOCO_i2t/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 2726
+  },
+  {
+   "i": 6,
+   "label": "imagenet1k_hn",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_train_tfrecords_hn/ImageNet_1K/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 2864
+  },
+  {
+   "i": 7,
+   "label": "n24news_hn",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_train_tfrecords_hn/N24News/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 4812
+  },
+  {
+   "i": 8,
+   "label": "docvqa_hn",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_train_tfrecords_hn/DocVQA/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 2977
+  },
+  {
+   "i": 9,
+   "label": "msmarco_passage",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/text_retrieval_tfrecords/msmarco-passage/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 0,
+   "payload_bytes": 4030
+  },
+  {
+   "i": 10,
+   "label": "allnli",
+   "uri": "gs://openembed-release/v1/data/text_pairs_data/all-nli/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 0,
+   "payload_bytes": 200
+  },
+  {
+   "i": 11,
+   "label": "nq",
+   "uri": "gs://openembed-release/v1/data/text_pairs_data/natural-questions/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 0,
+   "payload_bytes": 1639
+  },
+  {
+   "i": 12,
+   "label": "colpali",
+   "uri": "gs://openembed-release/v1/data/colpali_data/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 4262
+  },
+  {
+   "i": 13,
+   "label": "cirr",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_train_cand_tfrecords/CIRR/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 2,
+   "payload_bytes": 6922
+  },
+  {
+   "i": 14,
+   "label": "nights",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_train_cand_tfrecords/NIGHTS/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 2,
+   "payload_bytes": 5417
+  },
+  {
+   "i": 15,
+   "label": "mscoco_grd",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_train_cand_tfrecords/MSCOCO/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 2,
+   "payload_bytes": 8963
+  },
+  {
+   "i": 16,
+   "label": "edit_aurora",
+   "uri": "gs://openembed-release/v1/edit_cand/aurora/aurora-s00-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 2,
+   "payload_bytes": 4576
+  },
+  {
+   "i": 17,
+   "label": "cauldron_vqav2",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/vqa_tfrecords/cauldron_vqav2/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 2523
+  },
+  {
+   "i": 18,
+   "label": "lov_tqa",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/vqa_tfrecords_v8/lov_tqa/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 2313
+  },
+  {
+   "i": 19,
+   "label": "places365",
+   "uri": "gs://openembed-release/v1/stage0/v3/classify_places365/part-h000-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 1827
+  },
+  {
+   "i": 20,
+   "label": "in21k",
+   "uri": "gs://openembed-release/v1/stage0/v3/classify_imagenet21k/part-h000-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 2964
+  },
+  {
+   "i": 21,
+   "label": "topup_hotpotqa",
+   "uri": "gs://openembed-release/v1/stage0/v3/text_retrieval_topup/part-h000-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 0,
+   "payload_bytes": 3480
+  },
+  {
+   "i": 22,
+   "label": "msmarco_v21",
+   "uri": "gs://openembed-release/v1/stage0/v3/text_retrieval_msmarco/part-h000-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 0,
+   "payload_bytes": 2814
+  },
+  {
+   "i": 23,
+   "label": "vqa_generated",
+   "uri": "gs://openembed-release/v1/stage0/v3/vqa_generated/part-100000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 1370
+  },
+  {
+   "i": 24,
+   "label": "vqa_generated",
+   "uri": "gs://openembed-release/v1/stage0/v3/vqa_generated/part-100000.tfrecord",
+   "ordinal": 1,
+   "images_thumbnailed": 1,
+   "payload_bytes": 1367
+  },
+  {
+   "i": 25,
+   "label": "vqa_generated",
+   "uri": "gs://openembed-release/v1/stage0/v3/vqa_generated/part-100000.tfrecord",
+   "ordinal": 2,
+   "images_thumbnailed": 1,
+   "payload_bytes": 1368
+  },
+  {
+   "i": 26,
+   "label": "vqa_generated",
+   "uri": "gs://openembed-release/v1/stage0/v3/vqa_generated/part-100000.tfrecord",
+   "ordinal": 3,
+   "images_thumbnailed": 1,
+   "payload_bytes": 3363
+  },
+  {
+   "i": 27,
+   "label": "vqa_generated",
+   "uri": "gs://openembed-release/v1/stage0/v3/vqa_generated/part-100000.tfrecord",
+   "ordinal": 4,
+   "images_thumbnailed": 1,
+   "payload_bytes": 3351
+  },
+  {
+   "i": 28,
+   "label": "vqa_generated",
+   "uri": "gs://openembed-release/v1/stage0/v3/vqa_generated/part-100000.tfrecord",
+   "ordinal": 5,
+   "images_thumbnailed": 1,
+   "payload_bytes": 3347
+  },
+  {
+   "i": 29,
+   "label": "docbank_spans",
+   "uri": "gs://openembed-release/v1/stage0/v3/document/part-h000-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 2856
+  },
+  {
+   "i": 30,
+   "label": "docbank_pages",
+   "uri": "gs://openembed-release/v1/stage0/topup/docbank_pages/docbank_pages-docbank_0_00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 2,
+   "payload_bytes": 3861
+  },
+  {
+   "i": 31,
+   "label": "enrich",
+   "uri": "gs://openembed-release/v1/stage0/enrich_train/shards/000004.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 4550
+  },
+  {
+   "i": 32,
+   "label": "enrich",
+   "uri": "gs://openembed-release/v1/stage0/enrich_train/shards/000004.tfrecord",
+   "ordinal": 1,
+   "images_thumbnailed": 1,
+   "payload_bytes": 2759
+  },
+  {
+   "i": 33,
+   "label": "cp_from_jax",
+   "uri": "gs://your-bucket/datacomp1b/cp_from_jax/datacomp1b-full.tfrecord-000000-of-140147",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 4233
+  },
+  {
+   "i": 34,
+   "label": "cp_from_jax",
+   "uri": "gs://your-bucket/datacomp1b/cp_from_jax/datacomp1b-full.tfrecord-000000-of-140147",
+   "ordinal": 4,
+   "images_thumbnailed": 1,
+   "payload_bytes": 3341
+  },
+  {
+   "i": 35,
+   "label": "dfn",
+   "uri": "gs://your-bucket/datacomp_dfn/datacomp_dfn-full.tfrecord-140147-of-331156",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 5430
+  },
+  {
+   "i": 36,
+   "label": "penguin",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/stage2_v1_tfrecord_penguin/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 0,
+   "payload_bytes": 4335
+  },
+  {
+   "i": 37,
+   "label": "penguin",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/stage2_v1_tfrecord_penguin/part-00000.tfrecord",
+   "ordinal": 1,
+   "images_thumbnailed": 1,
+   "payload_bytes": 3720
+  },
+  {
+   "i": 38,
+   "label": "distill_aokvqa",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_distill_tfrecords/A-OKVQA/part-00000.tfrecord",
+   "ordinal": 1,
+   "images_thumbnailed": 1,
+   "payload_bytes": 2891
+  },
+  {
+   "i": 39,
+   "label": "distill_gqa",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_distill_extra/GQA/part-00000.tfrecord",
+   "ordinal": 0,
+   "images_thumbnailed": 1,
+   "payload_bytes": 4209
+  },
+  {
+   "i": 40,
+   "label": "distill_vn",
+   "uri": "gs://openembed-release/v1/OpenEmbed-Stage2-Data/mmeb_distill_tfrecords/VisualNews_i2t/part-00000.tfrecord",
+   "ordinal": 1,
+   "images_thumbnailed": 1,
+   "payload_bytes": 4592
+  }
+ ]
+}

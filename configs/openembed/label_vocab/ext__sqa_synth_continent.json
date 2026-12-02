@@ -1,0 +1,15 @@
+{
+ "dataset_id": "ext/sqa_synth_continent",
+ "n_labels": 7,
+ "source": "answer set of the continent template of render_sqa_maps.py (all 7, not chosen from the eval); builders/ood_twins.py build b20261024c, labels of its _COMPLETE.json",
+ "sha256": "a33ddcfc069641a1f4059bfcfaf0f368880abeb1db04def8b71c22170d21867a",
+ "labels": [
+  "Africa",
+  "Antarctica",
+  "Asia",
+  "Australia",
+  "Europe",
+  "North America",
+  "South America"
+ ]
+}

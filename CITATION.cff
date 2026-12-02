@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+message: "If you use OpenEmbed, please cite the paper below."
+title: "OpenEmbed"
+abstract: "Multimodal embedding models at 0.8B, 2B, 4B, and 9B parameters, released with their post-training data, training code, and cached teacher embeddings."
+type: software
+authors:
+  - family-names: "Liu"
+    given-names: "Yanqing"
+    affiliation: "University of California, Santa Cruz"
+  - family-names: "Zhang"
+    given-names: "Letian"
+    affiliation: "University of California, Santa Cruz"
+  - family-names: "Yao"
+    given-names: "Huaxiu"
+    affiliation: "University of North Carolina at Chapel Hill"
+  - family-names: "Zheng"
+    given-names: "Zeyu"
+    affiliation: "University of California, Berkeley"
+  - family-names: "Zhou"
+    given-names: "Yuyin"
+    affiliation: "University of California, Santa Cruz"
+  - family-names: "Xie"
+    given-names: "Cihang"
+    affiliation: "University of California, Santa Cruz"
+repository-code: "https://github.com/UCSC-VLAA/OpenEmbed"
+url: "https://ucsc-vlaa.github.io/OpenEmbed/"
+license: Apache-2.0
+keywords:
+  - multimodal embeddings
+  - image-text retrieval
+  - visual document retrieval
+preferred-citation:
+  type: article
+  title: "OpenEmbed: A Family of Frontier Multimodal Embedding Models with Open Data, Code, and Weights"
+  authors:
+    - family-names: "Liu"
+      given-names: "Yanqing"
+      affiliation: "University of California, Santa Cruz"
+    - family-names: "Zhang"
+      given-names: "Letian"
+      affiliation: "University of California, Santa Cruz"
+    - family-names: "Yao"
+      given-names: "Huaxiu"
+      affiliation: "University of North Carolina at Chapel Hill"
+    - family-names: "Zheng"
+      given-names: "Zeyu"
+      affiliation: "University of California, Berkeley"
+    - family-names: "Zhou"
+      given-names: "Yuyin"
+      affiliation: "University of California, Santa Cruz"
+    - family-names: "Xie"
+      given-names: "Cihang"
+      affiliation: "University of California, Santa Cruz"
+  journal: "arXiv preprint arXiv:2612.02432"
+  year: 2026

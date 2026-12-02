@@ -1,0 +1,42 @@
+name: Problem with the training data
+description: A dataset does not download, rebuild, check, or install
+title: "[Data] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        To ask for the removal of an item from the data, open a discussion on the [data repository](https://huggingface.co/datasets/UCSC-VLAA/OpenEmbed-Data/discussions) instead.
+  - type: input
+    id: dataset
+    attributes:
+      label: Dataset
+      description: The dataset's folder in the data repository.
+      placeholder: image_text/mmeb-mscoco-t2i
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Step
+      options:
+        - Downloading the records or the images (tools/openembed_data/build.py)
+        - Rebuilding the training shards (tools/openembed_data/build.py)
+        - Checking or installing them (tools/openembed_data/install_training.py)
+        - Reading them in training
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and log
+      description: The exact command and its output, including the error.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, Python, and the revision of the data repository you used.
+      render: text

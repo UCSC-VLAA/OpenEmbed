@@ -1,0 +1,13 @@
+{
+ "dataset_id": "ext/sqa_synth_ocean",
+ "n_labels": 5,
+ "source": "answer set of the ocean template of render_sqa_maps.py (all 5, not chosen from the eval); builders/ood_twins.py build b20261024c, labels of its _COMPLETE.json",
+ "sha256": "b3eefd459acd59fb5b1cb24b2eeeb5152ceb0db8aac7388549efeecc99e235db",
+ "labels": [
+  "the Arctic Ocean",
+  "the Atlantic Ocean",
+  "the Indian Ocean",
+  "the Pacific Ocean",
+  "the Southern Ocean"
+ ]
+}
