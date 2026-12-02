@@ -86,6 +86,9 @@ embeddings, this training code with the recipe of every released model, and the 
 <a id="models"></a>
 ## 🤗 Models
 
+All four models, with the training data and the web pool, are in the
+[OpenEmbed collection](https://huggingface.co/collections/UCSC-VLAA/openembed) on Hugging Face.
+
 | Model | Dim | CLS | VQA | RET | GRD | **Image** | **VisDoc** | Weights | Recipe |
 |---|---:|---:|---:|---:|---:|---:|---:|:---:|:---:|
 | **OpenEmbed-0.8B** | 1,024 | 67.9 | 74.2 | 74.2 | 96.5 | **74.9** | **78.5** | [🤗 Hub](https://huggingface.co/UCSC-VLAA/OpenEmbed-0.8B) | [stage 1](recipes/openembed-0.8b/stage1.env)<br>[stage 2](recipes/openembed-0.8b/stage2.env) |
@@ -314,7 +317,7 @@ transformers; the tests do, because they build small random models through the r
 (`src/models/modeling_qwen3_vl.py`). Tests that need a TPU or PyTorch skip themselves.
 
 Known differences on CPU: the tests were developed with jax 0.4.35 on an Apple CPU. With the pinned jax 0.5.3 on an
-x86 CPU (AMD EPYC 7702P), 13 of them fail, as they do in our internal tree on that machine: ten compare two code
+x86 CPU (AMD EPYC 7702P), 13 of them fail: ten compare two code
 paths bit for bit or to a tight tolerance (relative differences up to about 3e-4), two check that every matmul
 carries the float32 precision (jax 0.5.3 marks four bf16 matmuls with the `BF16_BF16_F32` algorithm), and in one
 the round trip of FSDP programs through the program store crashes its subprocess. With jax 0.4.35, eight of the 13
