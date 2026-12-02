@@ -104,7 +104,7 @@ launcher settings of one stage, checked against the command lines of our runs.</
 ## 🚀 Quick start
 
 ```bash
-pip install torch torchvision "transformers>=5.2.0" "sentence-transformers>=5.7.0"
+pip install torch torchvision "transformers>=5.15.0" "sentence-transformers>=5.7.0"
 ```
 
 ```python
