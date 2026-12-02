@@ -10,7 +10,11 @@
   <meta property="og:title" content="OpenEmbed: Frontier Multimodal Embedding Models with Open Data, Code, and Weights">
   <meta property="og:description" content="Multimodal embedding models at 0.8B, 2B, 4B, and 9B, released with their post-training data, training code, and weights.">
   <meta property="og:url" content="https://ucsc-vlaa.github.io/OpenEmbed/">
-  <meta property="og:image" content="https://ucsc-vlaa.github.io/OpenEmbed/static/teaser.png">
+  <meta property="og:image" content="https://ucsc-vlaa.github.io/OpenEmbed/static/openembed_cover.jpg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta property="og:image:alt" content="We beat Gemini Embedding 2. 100% open, fully reproducible. DOCCI R@1: Gemini Embedding 2 93.4, OpenEmbed-9B 96.4; ViDoRe V3 nDCG@10: 55.0 and 59.7.">
+  <meta name="twitter:image" content="https://ucsc-vlaa.github.io/OpenEmbed/static/openembed_cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="static/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -82,6 +86,13 @@
       release everything the post-training needs, from the 51M curated pairs with their provenance to the exact
       recipe of every model, and the models are competitive with leading industry embedders.</p>
   </section>
+
+  <figure class="figure video reveal">
+    <video id="launch-video" src="static/openembed_launch.mp4" poster="static/openembed_cover.jpg" width="1920" height="1080"
+      controls muted autoplay loop playsinline preload="metadata" aria-label="OpenEmbed launch video, 21 seconds"></video>
+    <figcaption>OpenEmbed in 21 seconds. DOCCI: text-to-image R@1; ViDoRe V3: nDCG@10 over the 8 public sets, English
+      queries. API scores are reported or recomputed from public results (r and p in the figure below).</figcaption>
+  </figure>
 
   <figure class="figure teaser reveal">
     <img src="static/teaser.png" width="2081" height="758" alt="Three panels: what leading embedding models release; MMEB-V2 image score by model size; image and document retrieval against embedding APIs">

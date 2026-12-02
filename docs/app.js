@@ -502,5 +502,7 @@
     copies();
     viewer();
     datasets();
+    var launch = document.getElementById("launch-video");   // no autoplay for readers who ask for reduced motion
+    if (launch && REDUCE) { launch.removeAttribute("autoplay"); launch.pause(); }
   });
 })();
