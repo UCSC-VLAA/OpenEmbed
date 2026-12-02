@@ -15,8 +15,8 @@ Image is the mean Hit@1 over 36 tasks (10 classification, 10 visual question ans
 VisDoc is the mean nDCG@5, with linear gain, over 24 visual-document retrieval tasks.
 
 - `mmeb_v2/OpenEmbed-<size>.json`: every task's metrics (Hit@k, nDCG@k, precision, recall, MAP, MRR, and the number of
-  queries scored) in the format the MMEB leaderboard takes. The release date in the metadata is filled in when we
-  submit the files.
+  queries scored) in the format the MMEB leaderboard takes, as we submitted them to the leaderboard
+  ([pull request](https://huggingface.co/spaces/TIGER-Lab/MMEB-Leaderboard/discussions/207)).
 - `mmeb_v2/OpenEmbed-<size>.md`: the summary the evaluation script prints, with the category means and every task.
 
 A re-run on other GPUs or with other batch sizes can move a mean by a few hundredths of a point (bf16): one of our

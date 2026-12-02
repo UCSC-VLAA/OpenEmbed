@@ -5,10 +5,11 @@
         "model_size": "0.85",
         "embedding_dimension": 1024,
         "max_length_tokens": 262144,
-        "model_release_date": "",
+        "model_release_date": "2026-12-01",
         "data_source": "Self-Reported",
-        "url": "https://github.com/UCSC-VLAA/OpenEmbed",
-        "contact": "",
+        "url": "https://huggingface.co/UCSC-VLAA/OpenEmbed-0.8B",
+        "model_sha": "703b111c5b523adf9f43e55ec7581cd0640619be",
+        "contact": "https://github.com/UCSC-VLAA/OpenEmbed/issues",
         "report_generated_date": "2026-11-20T19:36:10.673395"
     },
     "metrics": {
