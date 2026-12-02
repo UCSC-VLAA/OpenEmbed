@@ -59,7 +59,7 @@
  {
   "recipe": "openembed-9b/stage1",
   "hosts": 16,
-  "variables": 28,
+  "variables": 29,
   "adjusted": [],
   "flags_compared": 73,
   "equal": true,
@@ -80,6 +80,14 @@
   "skip": "enrich/,gen/,=doc/docbank_pages,=doc/docbank_spans",
   "registry_disable": "enrich/,gen/,enrich/,gen/,=doc/docbank_pages,=doc/docbank_spans",
   "teacher_datasets": 73,
+  "ok": true
+ },
+ {
+  "check": "OPENEMBED_NEEDS",
+  "recipe": "openembed-9b/stage1",
+  "skip": "enrich/,gen/",
+  "stops_without_it": true,
+  "variant_registry_disable": "enrich/,gen/",
   "ok": true
  }
 ]

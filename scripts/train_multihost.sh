@@ -69,6 +69,26 @@ if [ -n "${OPENEMBED_SKIP:-}" ]; then
   fi
   echo "OPENEMBED_SKIP: TRAIN_REGISTRY_DISABLE=$TRAIN_REGISTRY_DISABLE${TEACHER_DATASETS:+; TEACHER_DATASETS=$TEACHER_DATASETS}"
 fi
+# A recipe that names data it cannot do without (OPENEMBED_NEEDS, name prefixes: the 9B stage-1 recipe needs the
+# web pool, enrich/ and gen/) stops when OPENEMBED_SKIP leaves any of it out, since the other datasets would take
+# its share and the run would no longer be the recipe. OPENEMBED_ALLOW_MISSING=1 trains that variant on purpose.
+if [ -n "${OPENEMBED_NEEDS:-}" ] && [ -n "${OPENEMBED_SKIP:-}" ]; then
+  _missing=""
+  for _s in ${OPENEMBED_SKIP//,/ }; do
+    _t=${_s#=}
+    for _n in ${OPENEMBED_NEEDS//,/ }; do
+      case "$_t" in "$_n"*) _missing="${_missing:+$_missing,}$_t"; break ;; esac
+      case "$_n" in "$_t"*) _missing="${_missing:+$_missing,}$_t"; break ;; esac
+    done
+  done
+  if [ -n "$_missing" ] && [ "${OPENEMBED_ALLOW_MISSING:-0}" != 1 ]; then
+    echo "This recipe trains on $_missing (OPENEMBED_NEEDS), which your data install leaves out (OPENEMBED_SKIP)." >&2
+    echo "Without it the other datasets take its share, and the run is no longer the recipe. Install it, or set" >&2
+    echo "OPENEMBED_ALLOW_MISSING=1 to train that variant on purpose (recipes/README.md)." >&2
+    exit 2
+  fi
+  [ -z "$_missing" ] || echo "OPENEMBED_ALLOW_MISSING=1: training without $_missing, a variant of the recipe (recipes/README.md)"
+fi
 # Per-host GCS prefix: every worker rsyncs its own out_dir, so they must NOT share one path (the checkpoint
 # directory is the opposite case -- orbax writes ONE distributed checkpoint collectively, so CKPT_GCS is shared).
 . "$REPO/scripts/host_index.sh"           # HOSTIDX, N_HOSTS (+ SLICE_ID, N_SLICES, HOSTS_PER_SLICE): one slice or several

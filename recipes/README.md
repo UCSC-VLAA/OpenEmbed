@@ -24,7 +24,9 @@ paper's ablations and earlier development runs are not included.
 1. Install the training data from the data repository (`tools/openembed_data/install_training.py`; see its
    `training/README.md`). It prints two lines: `OPENEMBED_DATA` (where the data is) and `OPENEMBED_SKIP` (what your
    install leaves out: the web pool, and any dataset you did not install). The launcher disables the
-   datasets `OPENEMBED_SKIP` names and leaves them out of distillation, on top of the recipe.
+   datasets `OPENEMBED_SKIP` names and leaves them out of distillation, on top of the recipe. A recipe that cannot
+   do without some of them names them in `OPENEMBED_NEEDS`, and the launcher then stops instead of training on
+   (`openembed-9b/stage1`, below).
 2. Get the base model at the revision we used and convert it:
 
    ```
@@ -73,7 +75,11 @@ more).
 
 - The order in which the steps draw their datasets: the schedule is seeded by a hash of the registry, which covers the
   data paths, so it differs from ours; each dataset's number of steps is the same.
-- `openembed-9b/stage1`: our run drew 7.0M of its 33.1M pairs from the 13 web-pool datasets. The web pool is released
-  as text and image URLs, without training shards, so the data installer leaves it out (`OPENEMBED_SKIP`) and the
-  other datasets take its share of the steps.
+- `openembed-9b/stage1`: our run drew 7.0M of its 33.1M pairs (21%) from the 13 web-pool datasets. The web pool is
+  released as text and image URLs (`UCSC-VLAA/OpenEmbed-WebPool`), without training shards, and this release has no
+  tool that turns it into them, so the data installer leaves it out (`OPENEMBED_SKIP`). The recipe names it in
+  `OPENEMBED_NEEDS=enrich/,gen/`, so with the released data the launcher stops at the start instead of training a
+  different mixture. `OPENEMBED_ALLOW_MISSING=1` trains that different mixture on purpose: the web pool is disabled
+  and the other datasets take its share of the steps. It trains a 9B model on the released data alone, but it is not
+  the recipe of the released OpenEmbed-9B, and we did not train it.
 - The rebuilt records and the lists that gate them: see `training/README.md` in the data repository.

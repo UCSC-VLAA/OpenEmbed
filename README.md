@@ -250,7 +250,10 @@ Stage 2 starts from your stage-1 checkpoint (`export STAGE1_RUN=my_2b_stage1`, t
   (`src/openembed/gcs_map.py`). Outputs (checkpoints, logs, program caches) go to `$OPENEMBED_DATA/v2data` unless
   `GCSROOT` is set.
 - `OPENEMBED_SKIP` names the datasets your install leaves out; the launcher disables them and leaves them out of
-  distillation. The final recipe reads the exact-item contamination lists (`CONTAMINATION_OVERLAY`).
+  distillation. A recipe that cannot do without some of them names them in `OPENEMBED_NEEDS`, and the launcher stops:
+  the 9B stage-1 recipe needs the web pool, which the release carries as text and image URLs only
+  (`OPENEMBED_ALLOW_MISSING=1` trains the variant without it; see `recipes/README.md`). The final recipe reads the
+  exact-item contamination lists (`CONTAMINATION_OVERLAY`).
 - Stage 2 reads the installed teacher store through `TEACHER_ROOT`; the loss is
   `src/openembed/losses.py:kd_loss` (decoupled, symmetric KL at temperature 0.02, weight 0.5).
 
