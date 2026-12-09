@@ -276,8 +276,15 @@ top of the script lists the environment (transformers 5.2.0, as in our runs), th
 check of a few tasks. A trained checkpoint goes to the Hugging Face format first with
 `conversion/convert_qwen35_flax_to_hf.py`.
 
+The models were not trained on video, but they take it as input. `video` as the third argument runs MMEB-V2's 18 video
+tasks the same way; the scores are zero-shot and not in the paper (`DOWNLOAD=1` then fetches 92 GB of video frames):
+
+```bash
+DOWNLOAD=1 bash scripts/eval_mmeb_v2.sh UCSC-VLAA/OpenEmbed-2B outputs/openembed-2b video
+```
+
 Our scores for every task are in [`results/`](results/): the category means, and each task's metrics in the format the
-MMEB leaderboard takes.
+MMEB leaderboard takes, video included.
 
 **MTEB.** `src/openembed/eval/mteb_models.py` holds the four models' MTEB entries, with the input format of training,
 for the image and visual-document tasks of MTEB (MIEB, ViDoRe, and others). With `mteb` 2.x installed:

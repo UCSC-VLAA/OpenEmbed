@@ -3,8 +3,10 @@
 
 Reads <results>/image/<task>_score.json and <results>/visdoc/<task>_score.json, written by the evaluation code, and
 reports the two scores of the paper: Image, the mean Hit@1 over the 36 image tasks, and VisDoc, the mean nDCG@5
-(linear gain) over the 24 visual-document tasks, with the category means and every task. A task whose predictions do
-not cover its whole test set (num_pred != num_data) still counts in the means; it is listed, and the exit status is 1.
+(linear gain) over the 24 visual-document tasks, with the category means and every task. With <results>/video/ it also
+reports Video, the mean Hit@1 over the 18 video tasks (2026-12-09). The paper does not report it: the models were not
+trained on video, so it is a zero-shot score. A task whose predictions do not cover its whole test set
+(num_pred != num_data) still counts in the means; it is listed, and the exit status is 1.
 
 It writes <results>/summary.md and <results>/summary.json and, with --model-name, <results>/<name>.json in the format
 the MMEB leaderboard takes (its "Submit" tab: the metadata and every task's metrics).
@@ -38,10 +40,17 @@ VISDOC = {
                "VisRAG_PlotQA"],
     "OOD": ["ViDoSeek-page", "ViDoSeek-doc", "MMLongBench-page", "MMLongBench-doc"],
 }
+# the leaderboard's video tasks and their order (VLM2Vec's report_score_v3.py)
+VIDEO = {
+    "CLS": ["K700", "SmthSmthV2", "HMDB51", "UCF101", "Breakfast"],
+    "QA": ["MVBench", "Video-MME", "NExTQA", "EgoSchema", "ActivityNetQA"],
+    "RET": ["DiDeMo", "MSR-VTT", "MSVD", "VATEX", "YouCook2"],
+    "MRET": ["QVHighlight", "Charades-STA", "MomentSeeker"],
+}
 # the evaluation code names two OOD tasks by their YAML keys; the leaderboard lists their corrected versions
 LEADERBOARD_NAME = {"ViDoSeek-page": "ViDoSeek-page-fixed", "MMLongBench-page": "MMLongBench-page-fixed"}
 RUN_NAME = {v: k for k, v in LEADERBOARD_NAME.items()}
-SUITES = {"image": (IMAGE, "hit@1"), "visdoc": (VISDOC, "ndcg_linear@5")}
+SUITES = {"image": (IMAGE, "hit@1"), "video": (VIDEO, "hit@1"), "visdoc": (VISDOC, "ndcg_linear@5")}
 
 
 def load(results: str, modality: str) -> dict:
@@ -77,7 +86,8 @@ def summarize(results: str) -> dict:
 def markdown(report: dict) -> str:
     lines = []
     for modality, s in report["suites"].items():
-        title = {"image": "Image (36 tasks, Hit@1)", "visdoc": "VisDoc (24 tasks, nDCG@5)"}[modality]
+        title = {"image": "Image (36 tasks, Hit@1)", "video": "Video (18 tasks, Hit@1, zero-shot)",
+                 "visdoc": "VisDoc (24 tasks, nDCG@5)"}[modality]
         overall = f"{s['overall']:.2f}" if s["overall"] is not None else f"incomplete ({s['scored']} of {s['tasks']} tasks)"
         lines += [f"## {title}: {overall}", "", "| Category | Score |", "|---|---:|"]
         lines += [f"| {c} | {v:.2f} |" for c, v in s["categories"].items()]
@@ -91,7 +101,7 @@ def markdown(report: dict) -> str:
 
 
 def leaderboard(results: str, a: argparse.Namespace) -> dict:
-    """The scores file the MMEB leaderboard takes; modalities we do not run (video, audio, ...) are left out."""
+    """The scores file the MMEB leaderboard takes; modalities we do not run (audio, text, ...) are left out."""
     metrics = {}
     for modality, (cats, _) in SUITES.items():
         scores = load(results, modality)
@@ -109,7 +119,7 @@ def leaderboard(results: str, a: argparse.Namespace) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--results", required=True, help="the output folder of the run (holds image/ and visdoc/)")
+    ap.add_argument("--results", required=True, help="the output folder of the run (holds image/, video/, visdoc/)")
     ap.add_argument("--model-name", default=None, help="also write the leaderboard file <results>/<name>.json")
     ap.add_argument("--backbone", default="Qwen3.5")
     ap.add_argument("--model-size", default="", help="billions of parameters, as the leaderboard lists them")
@@ -121,7 +131,7 @@ def main() -> int:
     a = ap.parse_args()
     report = summarize(a.results)
     if not report["suites"]:
-        raise SystemExit(f"no *_score.json under {a.results}/image or {a.results}/visdoc")
+        raise SystemExit(f"no *_score.json under {a.results}/image, {a.results}/video or {a.results}/visdoc")
     json.dump(report, open(os.path.join(a.results, "summary.json"), "w"), indent=1)
     md = markdown(report)
     open(os.path.join(a.results, "summary.md"), "w").write(md)

@@ -14,9 +14,22 @@ README).
 Image is the mean Hit@1 over 36 tasks (10 classification, 10 visual question answering, 12 retrieval, 4 grounding).
 VisDoc is the mean nDCG@5, with linear gain, over 24 visual-document retrieval tasks.
 
+**Video (zero-shot).** The models were not trained on video, and the paper does not report video. With the same
+evaluation code (`bash scripts/eval_mmeb_v2.sh MODEL OUT video`), MMEB-V2's 18 video tasks give:
+
+| Model | CLS | QA | RET | MRET | **Video** |
+|---|---:|---:|---:|---:|---:|
+| OpenEmbed-0.8B | 44.62 | 54.78 | 41.17 | 45.61 | **46.65** |
+| OpenEmbed-2B | 57.20 | 60.71 | 47.79 | 48.97 | **54.19** |
+| OpenEmbed-4B | 58.88 | 67.53 | 51.49 | 54.17 | **58.44** |
+| OpenEmbed-9B | 64.20 | 69.95 | 54.10 | 54.16 | **61.32** |
+
+Video is the mean Hit@1 over 18 tasks (5 classification, 5 question answering, 5 retrieval, 3 moment retrieval).
+
 - `mmeb_v2/OpenEmbed-<size>.json`: every task's metrics (Hit@k, nDCG@k, precision, recall, MAP, MRR, and the number of
-  queries scored) in the format the MMEB leaderboard takes, as we submitted them to the leaderboard
-  ([pull request](https://huggingface.co/spaces/TIGER-Lab/MMEB-Leaderboard/discussions/207)).
+  queries scored) in the format the MMEB leaderboard takes, as we submitted them to the leaderboard (pull requests for
+  [image and visual documents](https://huggingface.co/spaces/TIGER-Lab/MMEB-Leaderboard/discussions/207) and for
+  [video](https://huggingface.co/spaces/TIGER-Lab/MMEB-Leaderboard/discussions/212)).
 - `mmeb_v2/OpenEmbed-<size>.md`: the summary the evaluation script prints, with the category means and every task.
 
 A re-run on other GPUs or with other batch sizes can move a mean by a few hundredths of a point (bf16): one of our

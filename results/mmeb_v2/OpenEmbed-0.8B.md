@@ -48,6 +48,36 @@
 | RefCOCO-Matching | 95.40 |
 | Visual7W-Pointing | 99.30 |
 
+## Video (18 tasks, Hit@1, zero-shot): 46.65
+
+| Category | Score |
+|---|---:|
+| CLS | 44.62 |
+| QA | 54.78 |
+| RET | 41.17 |
+| MRET | 45.61 |
+
+| Task | Score |
+|---|---:|
+| K700 | 38.10 |
+| SmthSmthV2 | 45.80 |
+| HMDB51 | 46.80 |
+| UCF101 | 63.30 |
+| Breakfast | 29.10 |
+| MVBench | 47.25 |
+| Video-MME | 47.26 |
+| NExTQA | 58.49 |
+| EgoSchema | 45.80 |
+| ActivityNetQA | 75.10 |
+| DiDeMo | 43.63 |
+| MSR-VTT | 43.70 |
+| MSVD | 63.43 |
+| VATEX | 38.97 |
+| YouCook2 | 16.14 |
+| QVHighlight | 67.87 |
+| Charades-STA | 25.58 |
+| MomentSeeker | 43.38 |
+
 ## VisDoc (24 tasks, nDCG@5): 78.50
 
 | Category | Score |

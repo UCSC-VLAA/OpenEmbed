@@ -48,6 +48,17 @@ byte-identical text item for every parser kind, because ``clean_text_from_parser
 segment anyway. On the candidate side that invariance fails (RefCOCO-Matching's ``tgt_inst`` ends in
 ``": "`` and its caption starts with a space, so training emitted TWO spaces there), which is the
 other reason those two files pass the raw field.
+
+VIDEO (2026-12-06, MMEB-V2 video tasks for the leaderboard; the model never trained on video):
+``OPENEMBED_PROMPT_VIDEO=1`` (on top of ``OPENEMBED_PROMPT=1``) gives video inputs the same training layout -- no
+system turn, the media first, then the instruction and the text in one user turn, no period added. The
+harness still builds the media items itself (frame sampling, ``file://`` paths, ``total_pixels``), so
+only the layout changes; image items inside a video task get the image tasks' budget. On the candidate
+side an instruction-less video gets MMEB-V2's own candidate instruction, "Understand the content of the
+provided video." ("... video clip." for MomentSeeker), which Qwen3-VL-Embedding's loaders comment out
+(their stock model falls back to the system default "Represent the user's input."): the same move as
+putting the image candidates' raw ``tgt_inst`` back. Without ``OPENEMBED_PROMPT_VIDEO`` video inputs go to
+the harness untouched, as before, so the image and visual-document runs are unchanged.
 """
 from __future__ import annotations
 
@@ -89,6 +100,17 @@ _SIDE: str = "qry"
 
 def enabled() -> bool:
     return os.environ.get(_ENV) == "1"
+
+
+_ENV_VIDEO = "OPENEMBED_PROMPT_VIDEO"
+# MMEB-V2's candidate instruction for a video (VLM2Vec's loaders, the TASK_INST_TGT lines commented out in
+# Qwen3-VL-Embedding's copies of msrvtt / msvd / didemo / youcook2 / vatex / moment_retrieval / momentseeker).
+VIDEO_CAND_INSTRUCTION = "Understand the content of the provided video."
+VIDEO_CAND_INSTRUCTION_BY_TASK = {"MomentSeeker": "Understand the content of the provided video clip."}
+
+
+def video_enabled() -> bool:
+    return enabled() and os.environ.get(_ENV_VIDEO) == "1"
 
 
 def set_task(dataset_name: str | None, parser_kind: str | None) -> None:
@@ -182,6 +204,36 @@ def _patch_pooling(model: Any, embedder: Any) -> None:
           f"added to the last-token readout", flush=True)
 
 
+def _video_conversation(embedder: Any, original, text, image, video, instruction, fps, max_frames) -> list[dict]:
+    """The training layout for an input that carries a video (``OPENEMBED_PROMPT_VIDEO=1``, module docstring).
+
+    The harness's own ``format_model_input`` builds the media items (it samples the frames to ``max_frames``,
+    prefixes ``file://`` and sets ``total_pixels``); we keep those items as they are, drop its system turn,
+    and put our text item after the media.
+    """
+    if _SIDE == "cand" and not instruction:
+        instruction = VIDEO_CAND_INSTRUCTION_BY_TASK.get(_TASK or "", VIDEO_CAND_INSTRUCTION)
+    stock = original(embedder, text=None, image=image, video=video, instruction=None, fps=fps, max_frames=max_frames)
+    media = [dict(item) for msg in stock if msg.get("role") == "user" for item in msg["content"]
+             if item.get("type") in ("video", "image")]
+    if not any(item["type"] == "video" for item in media):     # loud: a silently dropped video is a wrong number
+        raise RuntimeError(f"no video item came back from the harness for task {_TASK!r} ({_SIDE})")
+    n_images = 0
+    for item in media:
+        if item["type"] == "image":
+            item["min_pixels"] = HP.MIN_PIXELS
+            item["max_pixels"] = HP._max_pixels(_TASK)
+            n_images += 1
+    if isinstance(text, (list, tuple)):
+        text = " ".join(str(t) for t in text if t)
+    prompt = _override(_TASK, _SIDE, instruction) or ""
+    if text:
+        prompt = prompt + " " + text if prompt else str(text)
+    text_item = PF.clean_text_from_parser(prompt, n_images)
+    content = media + ([{"type": "text", "text": text_item}] if text_item else [])
+    return [{"role": "user", "content": content}]
+
+
 def _patch_format_model_input(cls: type) -> None:
     if getattr(cls, "_wemm_prompt_patched", False):
         return
@@ -189,10 +241,12 @@ def _patch_format_model_input(cls: type) -> None:
 
     def format_model_input(self, text=None, image=None, video=None, instruction=None,
                            fps=None, max_frames=None):
-        # Video tasks never trained on this layout -> leave them to the harness untouched.
-        if not enabled() or video is not None:
+        # Video tasks never trained on this layout -> left to the harness untouched unless OPENEMBED_PROMPT_VIDEO=1.
+        if not enabled() or (video is not None and not video_enabled()):
             return original(self, text=text, image=image, video=video, instruction=instruction,
                             fps=fps, max_frames=max_frames)
+        if video is not None:
+            return _video_conversation(self, original, text, image, video, instruction, fps, max_frames)
         return HP.conversation_from_harness_args(
             _override(_TASK, _SIDE, instruction), text, _as_image_list(image),
             parser_kind=_KIND, task=_TASK, side=_SIDE,
